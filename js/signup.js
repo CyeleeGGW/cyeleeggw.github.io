@@ -243,7 +243,7 @@
         '</ol><p class="offline-line">Works without signal on the show floor</p>';
       arrow.hidden = false;
       arrow.classList.add(pad ? "ipad" : "phone");
-      arrow.textContent = pad ? "↗" : "↓";
+      arrow.innerHTML = pad ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M6 14l6 6 6-6"/></svg>';
       arrow.setAttribute("aria-hidden", "true");
     } else if (isAndroid()) {
       if (deferredPrompt) {

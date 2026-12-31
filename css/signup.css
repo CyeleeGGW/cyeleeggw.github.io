@@ -100,3 +100,121 @@ a { color: var(--blue-text); }
 .partner-deals-grid .deal { border-radius: 6px; border-top-width: 1px; background: transparent; }
 .frontline-strip span { font-size: 14px; color: var(--muted); font-weight: 500; }
 .install-save { border-radius: 4px; }
+
+
+/* Visual cleanup: plain trade-show utility */
+#install-banner { display: none !important; }
+.categories button,
+.top-actions button,
+.top-actions a,
+.outline,
+button,
+input,
+select,
+.browse-start,
+.zoom,
+.selected,
+.location-hint,
+.here-prompt,
+.instagram-link,
+.deal,
+dialog,
+.signup-card {
+  border-radius: 4px !important;
+}
+.categories button { border-radius: 4px !important; padding: 8px 12px; }
+.controls, .map-panel { border-radius: 6px !important; box-shadow: none !important; }
+* { box-shadow: none; }
+.results { box-shadow: none !important; }
+.signup-field input[aria-invalid="true"],
+.signup-field select[aria-invalid="true"] { box-shadow: none !important; border-color: #ff8d8d; }
+.swap { display: inline-flex; align-items: center; gap: 6px; }
+.swap svg { width: 16px; height: 16px; }
+
+.frontline-strip { padding: 8px 16px; border-bottom: 1px solid var(--line); }
+.frontline-strip img { height: 40px; }
+.frontline-strip span { color: #d6d2c8; font-size: 14px; }
+
+.shell { padding-top: 24px; }
+.intro { margin-bottom: 16px; }
+h1 { font-size: 28px !important; font-weight: 650; }
+.partner-deals-bottom { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--line); }
+.partner-deals-bottom h2 { color: var(--text) !important; font-size: 20px !important; margin-bottom: 8px; }
+.partner-deals-grid { display: block; }
+.partner-deals-grid .deal {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  padding: 16px 0;
+}
+.partner-deals-grid .deal h3 { font-size: 16px !important; }
+
+#signup-dialog { width: min(440px, calc(100% - 24px)); }
+.signup-card {
+  border: 1px solid var(--line) !important;
+  border-top: 1px solid var(--line) !important;
+  border-radius: 6px !important;
+  padding: 16px;
+  background: #0b0c0e;
+}
+.signup-brands { margin-bottom: 8px; }
+.signup-brands img.cyelee { height: 28px; }
+.signup-brands img.ggw { height: 28px; }
+#signup-dialog h2 { font-size: 22px !important; font-weight: 650; text-align: left; margin: 8px 0 4px; }
+.signup-lead { text-align: left; font-size: 14px; margin-bottom: 16px; }
+.signup-field { margin-bottom: 8px; gap: 4px; }
+.signup-field input, .signup-field select { min-height: 44px; border-radius: 4px; background: #14161a; }
+.signup-submit { min-height: 48px; font-size: 16px; font-weight: 650; border-radius: 4px !important; }
+.signup-privacy a { color: var(--blue-text); }
+@media (max-width: 560px) {
+  .signup-card { padding: 16px; }
+  .signup-brands img.cyelee, .signup-brands img.ggw { height: 24px; }
+  #signup-dialog h2 { font-size: 20px !important; }
+  .signup-field input, .signup-field select { min-height: 42px; padding: 8px 10px; }
+  .signup-field { margin-bottom: 6px; }
+  .signup-lead { margin-bottom: 8px; }
+}
+
+#install-sheet { background: #0b0c0e; }
+.install-sheet-inner {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  background: #0b0c0e;
+}
+.install-sheet-head { border-bottom: 1px solid var(--line); padding-bottom: 12px; margin-bottom: 8px; }
+.install-sheet-head h2 { color: var(--text) !important; font-size: 22px !important; font-weight: 650; }
+#install-sheet-close { border-radius: 4px; background: transparent; }
+.install-steps { gap: 0; }
+.install-steps li {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--line) !important;
+  border-radius: 0 !important;
+  padding: 16px 0;
+  align-items: flex-start;
+}
+.step-num {
+  width: 24px;
+  height: auto;
+  border-radius: 0;
+  background: transparent;
+  color: var(--blue-text);
+  font-weight: 650;
+  display: block;
+  padding-top: 1px;
+}
+.offline-line {
+  display: block;
+  margin: 16px 0 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #d6d2c8;
+  font-weight: 500;
+}
+.big-install { background: var(--gold) !important; color: #0b0c0e !important; border-radius: 4px !important; font-size: 16px; min-height: 48px; }
+.copy-link { border-radius: 4px; border-color: var(--line); color: var(--blue-text); }
+.install-arrow { color: var(--gold-2); }
+.install-arrow svg { width: 28px; height: 28px; display: block; }

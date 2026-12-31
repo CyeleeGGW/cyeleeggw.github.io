@@ -285,3 +285,17 @@ figcaption{color:var(--muted)}
   .mobile-route-bar span{font-size:12px;color:#b7b3a8}
   .mobile-route-bar button{background:#1a75cf;color:#fff;border:0;border-radius:4px;padding:7px 11px;font-size:13px;font-weight:700;white-space:nowrap}
 }
+
+/* v5: calendar buttons and "you are here" prompt */
+.cal-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.cal-ics{background:#14161a;color:#e4c878;border:1px solid #c8a24a;border-radius:4px;padding:6px 10px;font-size:13px;font-weight:700}
+.cal-ics:hover{background:#1c1f25;color:#f5f5f2}
+.cal-google{display:inline-flex;align-items:center;background:#1a75cf;color:#fff;border-radius:4px;padding:6px 10px;font-size:13px;font-weight:700;text-decoration:none}
+.cal-google:hover{background:#3496ed;color:#fff}
+.cal-note{flex-basis:100%;font-size:12px;color:#b7b3a8}
+.booth-cal{margin-top:8px}
+#dest-calendar:empty{display:none}
+.here-prompt{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;padding:10px 12px;border:1px solid #c8a24a;border-radius:6px;background:#1c1a14;color:#f5f5f2}
+.here-prompt strong{color:#e4c878;font-size:15px}
+.here-dismiss{background:transparent;border:0;color:#e4c878;font-size:20px;line-height:1;padding:0 4px}
+.event-card.event-highlight{outline:2px solid #c8a24a;outline-offset:4px;border-radius:4px}

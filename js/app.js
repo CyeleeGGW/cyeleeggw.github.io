@@ -1,5 +1,6 @@
 
 import { planRoute, distance, cleanName, feetText, nearest as findNearest, placeLabel, shortNames, gate, esc1, esc2, bridge2, bridge3 } from "./routing.js";
+import { buildIcs, googleUrl, eventCalendar, boothCalendar, nextBoothSlot, slotLabel, openIcs } from "./calendar.js";
 
 const $ = id => document.getElementById(id);
 const assets = (() => {
@@ -281,6 +282,98 @@ function revealRouteOnMobile(){
   const stage=document.querySelector("#cyelee-ggw-map-root .stage")||map;
   stage.scrollIntoView({behavior:"smooth",block:"start"});
 }
+
+function calendarButtonsHtml(ev){
+  const cal=eventCalendar(ev);
+  if(!cal)return "";
+  const g=googleUrl(cal);
+  return '<div class="cal-actions"><button type="button" class="cal-ics" data-cal-event="'+esc(ev.id)+'">Add to calendar</button>'+
+    (/^https:\/\/calendar\.google\.com\//.test(g)?'<a class="cal-google" href="'+esc(g)+'" target="_blank" rel="noopener noreferrer">Google Calendar</a>':"")+'</div>';
+}
+function boothCalendarHtml(p){
+  if(!p)return "";
+  const slot=nextBoothSlot();
+  const cal=boothCalendar(p,{slot});
+  const g=googleUrl(cal);
+  const key=encodePlace(p);
+  return '<div class="cal-actions booth-cal"><button type="button" class="cal-ics" data-cal-booth="'+esc(key)+'">Add booth visit to calendar</button>'+
+    (/^https:\/\/calendar\.google\.com\//.test(g)?'<a class="cal-google" href="'+esc(g)+'" target="_blank" rel="noopener noreferrer">Google Calendar</a>':"")+
+    '<span class="cal-note">'+esc(slotLabel(slot))+' · 30 min · adjust in your calendar</span></div>';
+}
+function findEventById(id){
+  const evs=(eventsSchedule&&eventsSchedule.events)||[];
+  return evs.find(e=>e.id===id)||null;
+}
+function downloadEventIcs(id){
+  const ev=findEventById(id);
+  if(!ev)return;
+  const cal=eventCalendar(ev);
+  if(cal)openIcs(buildIcs(cal),cal.filename);
+}
+function placeByKey(key){
+  return resolvePlaceParam(key);
+}
+function downloadBoothIcs(key){
+  const p=placeByKey(key)||(destination&&encodePlace(destination)===key?destination:null)||(selected&&encodePlace(selected)===key?selected:null);
+  if(!p)return;
+  const cal=boothCalendar(p);
+  openIcs(buildIcs(cal),cal.filename);
+}
+function syncDestinationCalendar(){
+  let box=document.getElementById("dest-calendar");
+  const host=$("destination")&&$("destination").closest(".field")||$("destination")&&$("destination").parentElement;
+  if(!box&&host){
+    box=document.createElement("div");
+    box.id="dest-calendar";
+    host.appendChild(box);
+  }
+  if(!box)return;
+  if(destination){box.innerHTML=boothCalendarHtml(destination);box.hidden=false;}
+  else{box.innerHTML="";box.hidden=true;}
+}
+function syncDirectionsCalendar(){
+  let box=document.getElementById("directions-calendar");
+  if(!box&&$("directions")){
+    box=document.createElement("div");
+    box.id="directions-calendar";
+    $("summary").insertAdjacentElement("afterend",box);
+  }
+  if(!box)return;
+  if(destination&&route){box.innerHTML=boothCalendarHtml(destination);box.hidden=false;}
+  else{box.innerHTML="";box.hidden=true;}
+}
+function showHerePrompt(p){
+  let box=document.getElementById("here-prompt");
+  const destField=$("destination").closest(".field")||$("destination").parentElement;
+  if(!box){
+    box=document.createElement("div");
+    box.id="here-prompt";
+    box.className="here-prompt";
+    box.setAttribute("role","status");
+    destField.parentElement.insertBefore(box,destField);
+  }
+  const who=p.booth?("Booth "+p.booth+(p.name&&!/^Booth /i.test(p.name)?", "+p.name:"")):p.name;
+  box.innerHTML='<strong>You\'re at '+esc(who)+'. Where to?</strong><button type="button" class="here-dismiss" aria-label="Dismiss">×</button>';
+  box.hidden=false;
+  box.querySelector(".here-dismiss").onclick=()=>{box.hidden=true;};
+  const input=$("destination");
+  setTimeout(()=>{try{input.focus({preventScroll:false});}catch{input.focus();}},60);
+}
+function hideHerePrompt(){
+  const box=document.getElementById("here-prompt");
+  if(box)box.hidden=true;
+}
+function openLinkedEvent(id){
+  const ev=findEventById(id);
+  if(!ev)return false;
+  eventDayFilter=ev.date;
+  eventQuery="";
+  browse("event",true);
+  const card=document.querySelector('[data-event-id="'+CSS.escape(id)+'"]');
+  if(card){card.classList.add("event-highlight");card.scrollIntoView({behavior:"smooth",block:"center"});}
+  return true;
+}
+
 function calculate(syncInputs = true){
   if(!ready)return;
   if(syncInputs){
@@ -292,7 +385,7 @@ function calculate(syncInputs = true){
     $("directions").hidden=true;
     $("browse").hidden=false;
     $("status").textContent=!start?(destination?"Choose where you are standing to draw your route.":"Choose your starting point or tap a location on the map."):"Now choose a destination or tap the map.";
-    syncMobileRouteBar();draw();return;
+    syncMobileRouteBar();syncDestinationCalendar();syncDirectionsCalendar();draw();return;
   }
   try{
     route=planRoute(areas,start,destination);
@@ -307,6 +400,8 @@ function calculate(syncInputs = true){
     $("status").textContent="";
     showLeg(0,true);
     syncMobileRouteBar();
+    syncDestinationCalendar();
+    syncDirectionsCalendar();
   }catch(err){
     console.error(err);
     $("directions").hidden=true;
@@ -331,6 +426,7 @@ function setStart(p){
   if(route)revealRouteOnMobile();
 }
 function setDestination(p){
+  hideHerePrompt();
   category=null;renderCategories();
   destination=p;selected=null;$("selected").hidden=true;
   setMode("select");closeResults();
@@ -452,13 +548,14 @@ function renderEventCardsHtml(evs){
     body+='<div class="event-day-group"><h3 class="event-day-title">'+esc(dayName)+'</h3>';
     for(const ev of items){
       const target=resolveEventPlace(ev.placeId);
-      body+='<article class="event-card">'+
+      body+='<article class="event-card" data-event-id="'+esc(ev.id)+'">'+
         '<div class="event-meta"><span class="event-time">'+esc(ev.time)+'</span><span class="event-cat">'+esc(ev.category)+'</span></div>'+
         '<strong>'+esc(ev.title)+'</strong>'+
         '<span class="event-loc">'+esc(ev.location)+' · '+esc(ev.venue)+'</span>'+
         (ev.note?'<span class="event-note">'+esc(ev.note)+'</span>':"")+
         (target?'<div class="event-actions"><button type="button" class="event-dir" data-go="'+esc(target.id)+'">Get directions</button><button type="button" class="browse-start" data-start="'+esc(target.id)+'" aria-label="Start at '+esc(ev.title)+'">Start here</button></div>':
           '<span class="event-unmapped">Off-site or room not on indoor floor plan</span>')+
+        calendarButtonsHtml(ev)+
       '</article>';
     }
     body+='</div>';
@@ -514,6 +611,12 @@ function browse(c,initial=false){
   if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("categories").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b)browse(b.dataset.category);});
+document.addEventListener("click",e=>{
+  const icsEv=e.target.closest("[data-cal-event]");
+  if(icsEv){e.preventDefault();downloadEventIcs(icsEv.dataset.calEvent);return;}
+  const icsBooth=e.target.closest("[data-cal-booth]");
+  if(icsBooth){e.preventDefault();downloadBoothIcs(icsBooth.dataset.calBooth);}
+});
 $("browse-list").addEventListener("click",e=>{
  const go=e.target.closest("[data-go]"),st=e.target.closest("[data-start]");
  if(go)setDestination(places.get(go.dataset.go));
@@ -779,7 +882,7 @@ function tap(point){
  if(mode==="end"){setDestination(hit);return;}
  selected=hit;
  const box=$("selected");
- box.innerHTML='<button type="button" class="selected-close" aria-label="Close selected location">×</button><strong>'+esc(hit.name)+'</strong><span>'+esc(subtitle(hit))+'</span><div><button type="button" id="select-start">I’m here</button><button type="button" id="select-end" class="primary">Directions here</button></div>'+
+ box.innerHTML='<button type="button" class="selected-close" aria-label="Close selected location">×</button><strong>'+esc(hit.name)+'</strong><span>'+esc(subtitle(hit))+'</span><div><button type="button" id="select-start">I’m here</button><button type="button" id="select-end" class="primary">Directions here</button></div>'+boothCalendarHtml(hit)+
    (hit.url?'<a href="'+esc(hit.url)+'" target="_blank" rel="noopener noreferrer">Exhibitor profile</a>':"");
  box.hidden=false;
  box.querySelector(".selected-close").onclick=()=>{selected=null;box.hidden=true;draw();};
@@ -813,13 +916,16 @@ function clearAll(){
   clearSavedState();
   try{
     const u=new URL(location.href);
-    if(u.searchParams.has("booth")||u.searchParams.has("from")||u.searchParams.has("to")){
-      u.searchParams.delete("booth");u.searchParams.delete("from");u.searchParams.delete("to");
+    if(["booth","from","to","here","event"].some(k=>u.searchParams.has(k))){
+      u.searchParams.delete("booth");u.searchParams.delete("from");u.searchParams.delete("to");u.searchParams.delete("here");u.searchParams.delete("event");
       history.replaceState(null,"",u.pathname+(u.search?u.search:"")+u.hash);
     }
   }catch{}
   renderCategories();
   syncMobileRouteBar();
+  hideHerePrompt();
+  syncDestinationCalendar();
+  syncDirectionsCalendar();
   calculate(true);
   browse("entrance",true);
   fit();
@@ -950,7 +1056,8 @@ async function load(key){
 }
 function applyUrlParams(){
   const params=new URLSearchParams(location.search);
-  const fromParam=params.get("from");
+  const hereParam=params.get("here");
+  const fromParam=hereParam||params.get("from");
   const toParam=params.get("to")||params.get("booth");
   const fromPlace=fromParam?resolvePlaceParam(fromParam):null;
   const toPlace=toParam?resolvePlaceParam(toParam):null;
@@ -986,11 +1093,13 @@ async function init(){
    if(route){$("browse").hidden=true;$("directions").hidden=false;}
    else if(destination){focusPlace(destination);}
    else if(start){focusPlace(start);}
+   const bootParams=new URLSearchParams(location.search);
+   if(bootParams.get("here")&&start&&!destination)showHerePrompt(start);
    document.body.dataset.ready="true";
    const extras=await Promise.allSettled([load("data/deals.json"),load("data/feed.json"),load("data/events.json")]);
    if(extras[0].status==="fulfilled")deals=extras[0].value.deals||[];
    if(extras[1].status==="fulfilled")feed=extras[1].value.posts||[];
-   if(extras[2].status==="fulfilled"){eventsSchedule=extras[2].value;if(category==="event")browse("event",true);}
+   if(extras[2].status==="fulfilled"){eventsSchedule=extras[2].value;const eid=new URLSearchParams(location.search).get("event");if(eid)openLinkedEvent(eid);else if(category==="event")browse("event",true);}
  }catch(err){
    console.error(err);
    const st=$("status");st.textContent="The floor plan could not be loaded. ";

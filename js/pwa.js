@@ -108,7 +108,7 @@
     if (isStandalone()) return;
     banner.dataset.kind = kind;
     if (kind === "ios") {
-      msg.innerHTML = "In Safari, open <strong>Share</strong> (under <strong>•••</strong> in the compact layout), then <strong>Add to Home Screen</strong>.";
+      msg.innerHTML = `Tap the menu icon <svg class="share-ico safari-menu-ico" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg> at the left of Safari's address bar (bottom of the screen), then <strong>Share</strong>, then <strong>Add to Home Screen</strong>. On older iPhones, tap the <strong>Share</strong> icon at the bottom.`;
       btn.hidden = true;
     } else if (kind === "prompt") {
       msg.textContent = "Add it to your home screen. It works offline at the show.";

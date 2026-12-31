@@ -267,3 +267,24 @@ html body.map-clean .install-arrow-label{font-size:12px;color:#a1a1a6;background
 html body.map-clean .offline-status{margin:8px 0 0!important;color:#a1a1a6!important;font-size:13px!important;line-height:1.4;font-weight:400}
 html body.map-clean .offline-install-note{margin:16px 0 0!important;padding:16px!important;background:#151517!important;border:1px solid #26262a;border-radius:4px;color:#f2f2f2!important;font-size:14px;line-height:1.5}
 html body.map-clean .offline-install-note strong{font-weight:500}
+
+
+html body.map-clean .phone-app-panel{display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;padding:16px 0 0!important;text-align:center!important}
+html body.map-clean .phone-app-qr{width:180px!important;height:180px!important;background:#fff!important;border-radius:4px!important;overflow:hidden!important}
+html body.map-clean .phone-app-qr img,html body.map-clean .phone-app-qr svg{display:block!important;width:180px!important;height:180px!important}
+html body.map-clean .phone-app-scan{margin:0!important;color:#f2f2f2!important;font-size:16px!important;font-weight:500!important}
+html body.map-clean .phone-app-email{display:flex!important;flex-direction:column!important;gap:4px!important;width:100%!important;max-width:360px!important;margin:8px 0 0!important;text-align:left!important;color:#f2f2f2!important;font-size:14px!important;font-weight:500!important}
+html body.map-clean .phone-app-email input{width:100%!important;min-height:44px!important;margin:0!important;padding:8px 12px!important;background:#0b0b0c!important;color:#f2f2f2!important;border:1px solid #26262a!important;border-radius:4px!important;font-size:16px!important}
+html body.map-clean .phone-app-email input[aria-invalid=true]{border-color:#ff8d8d!important}
+html body.map-clean .phone-app-send{width:100%!important;max-width:360px!important;min-height:48px!important;margin:0!important;padding:12px 16px!important;background:#c8a24a!important;color:#0b0b0c!important;border:1px solid #c8a24a!important;border-radius:4px!important;font-size:16px!important;font-weight:600!important}
+html body.map-clean .phone-app-status{margin:0!important;color:#a1a1a6!important;font-size:14px!important;line-height:1.5!important}
+html body.map-clean .phone-app-status:empty{display:none!important}
+html body.map-clean #shopify-app-directions .phone-app-open,html body.map-clean #shopify-app-directions.desktop-phone .app-open-link{display:none!important}
+
+html body.map-clean .install-arrow.phone{position:fixed!important;left:27%!important;right:auto!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-14px)!important;align-items:flex-start!important;animation:shot-safari-bob 1.1s ease-in-out infinite!important}
+html body.map-clean .install-arrow.phone .install-arrow-label{padding:0!important}
+html body.map-clean .safari-menu-ico{display:inline-block;width:24px!important;height:24px!important;vertical-align:middle;flex:none}
+@keyframes shot-safari-bob{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@media(prefers-reduced-motion:reduce){html body.map-clean .install-arrow.phone{animation:none!important}}
+html body.map-clean .install-arrow.phone{flex-direction:column-reverse!important}
+html body.map-clean #install-sheet-body:has(.phone-app-panel)>.offline-status{text-align:center!important}

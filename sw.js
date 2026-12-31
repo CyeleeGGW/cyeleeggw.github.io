@@ -1,7 +1,7 @@
 /* Cyelee & GGW SHOT Show Map - offline service worker.
    Precaches shell, scripts, styles, fonts, icons, and all show data so the map works offline across reloads.
    Bump CACHE_VERSION whenever files change. */
-const CACHE_VERSION = "v12";
+const CACHE_VERSION = "v13";
 const CACHE = "cyelee-ggw-shot-map-" + CACHE_VERSION;
 const PRECACHE = [
   "./",
@@ -31,6 +31,7 @@ const PRECACHE = [
   "./fonts/BarlowCondensed-SemiBold.ttf",
   "./icons/apple-touch-icon.png",
   "./icons/favicon-32.png",
+  "./icons/app-phone-qr.svg",
   "./icons/icon-96.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

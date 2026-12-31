@@ -195,8 +195,131 @@
     if (close) close.focus();
   }
 
+  function safariMenuIcon() {
+    return '<svg class="share-ico safari-menu-ico" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h12M4 18h8"/></svg>';
+  }
+
   function shareIcon() {
     return '<svg class="share-ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+  }
+
+
+var SHOT_APP_EMAIL_KEY = "cyelee-ggw-map-signup-email-v1";
+var shotAppEmailMemory = "";
+function rememberShotAppEmail(email) {
+  shotAppEmailMemory = email || "";
+  try { if (email) localStorage.setItem(SHOT_APP_EMAIL_KEY, email); } catch (e) {}
+}
+function getShotAppEmail() {
+  try { return localStorage.getItem(SHOT_APP_EMAIL_KEY) || shotAppEmailMemory; } catch (e) { return shotAppEmailMemory; }
+}
+var SHOT_APP_EMAIL_FLOW_ACTIVE = false;
+async function sendShotAppLink(email, pageName) {
+  var payload = {
+    token: "VJVWw5",
+    event: "SHOT Map App Link Requested",
+    customer_properties: { $email: email },
+    properties: { source: "SHOT Show 2027 Map", signup_page: pageName, app_url: "https://cyeleeggw.github.io/?signed=1" }
+  };
+  var data = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
+  var lastError;
+  var urls = ["https://a.klaviyo.com/api/track?data=" + data, "https://a.klaviyo.com/onsite/track?data=" + data];
+  for (var i = 0; i < urls.length; i++) {
+    try {
+      var res = await fetch(urls[i], { method: "GET" });
+      var text = await res.text();
+      if (res.ok && text.trim() === "1") return;
+      lastError = new Error("Klaviyo track " + res.status);
+    } catch (e) { lastError = e; }
+    if (!navigator.onLine) break;
+  }
+  throw lastError || new Error("Could not send email");
+}
+function renderShotPhonePanel(container, qrSrc, pageName) {
+  container.replaceChildren();
+  container.className = "phone-app-panel";
+  var qr = document.createElement("div");
+  qr.className = "phone-app-qr";
+  if (qrSrc instanceof Node) qr.appendChild(qrSrc);
+  else {
+    var img = document.createElement("img");
+    img.src = qrSrc;
+    img.alt = "QR code for https://cyeleeggw.github.io/";
+    img.width = 180; img.height = 180;
+    qr.appendChild(img);
+  }
+  container.appendChild(qr);
+  var scan = document.createElement("p");
+  scan.className = "phone-app-scan";
+  scan.textContent = "Scan with your phone camera";
+  container.appendChild(scan);
+
+  var label = document.createElement("label");
+  label.className = "phone-app-email";
+  label.textContent = "Email address";
+  var input = document.createElement("input");
+  input.type = "email";
+  input.autocomplete = "email";
+  input.placeholder = "you@example.com";
+  input.value = getShotAppEmail();
+  label.appendChild(input);
+  if (input.value) input.readOnly = false;
+  container.appendChild(label);
+
+  var button = document.createElement("button");
+  button.type = "button";
+  button.className = "phone-app-send";
+  button.textContent = "Email me the link";
+  container.appendChild(button);
+  var status = document.createElement("p");
+  status.className = "phone-app-status";
+  status.setAttribute("role", "status");
+  status.setAttribute("aria-live", "polite");
+  container.appendChild(status);
+
+  button.addEventListener("click", async function () {
+    var email = input.value.trim();
+    status.replaceChildren();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      input.setAttribute("aria-invalid", "true");
+      status.textContent = "Enter a valid email address.";
+      input.focus();
+      return;
+    }
+    input.removeAttribute("aria-invalid");
+    // Enable automatic delivery only after the Klaviyo flow is live.
+    if (!SHOT_APP_EMAIL_FLOW_ACTIVE) {
+      var mail = document.createElement("a");
+      mail.href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Your Cyelee SHOT Show map") +
+        "&body=" + encodeURIComponent("Open the SHOT Show map: https://cyeleeggw.github.io/?signed=1\n\niPhone: Tap the menu icon at the left of Safari's address bar (bottom of the screen), then Share, then Add to Home Screen (tap View More if needed), then Add. On older iPhones, tap the Share icon at the bottom.\nAndroid: In Chrome, tap Install app.");
+      mail.textContent = "Open your mail app to email the link";
+      status.appendChild(mail);
+      rememberShotAppEmail(email);
+      mail.click();
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Sending…";
+    try {
+      await sendShotAppLink(email, pageName);
+      rememberShotAppEmail(email);
+      status.textContent = "Link requested for " + email + ".";
+    } catch (e) {
+      status.textContent = "We couldn't send the email. ";
+      var a = document.createElement("a");
+      a.href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Your Cyelee SHOT Show map") +
+        "&body=" + encodeURIComponent("Open the SHOT Show map: https://cyeleeggw.github.io/?signed=1\n\niPhone: In Safari, tap the menu icon at the left of the address bar (bottom of the screen), then Share, then Add to Home Screen.\nAndroid: In Chrome, tap Install app.");
+      a.textContent = "Email the link using your mail app";
+      status.appendChild(a);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Email me the link";
+    }
+  });
+}
+
+  function isOtherMobile() {
+    return /Android|Mobile|Tablet|Kindle|Silk|PlayBook|BlackBerry|Windows Phone/i.test(ua());
   }
 
   function renderInstallSheet() {
@@ -214,14 +337,14 @@
     } else if (isIOS()) {
       var pad = isIPad();
       html = '<ol class="install-steps">' +
-        '<li><span class="step-num">1</span><span>' + (pad ? 'Tap the <strong>Share</strong> icon ' + shareIcon() + ' in Safari\'s toolbar at the top.' : 'In Safari, tap the <strong>•••</strong> button next to the address bar, then <strong>Share</strong>. If you see the Share icon ' + shareIcon() + ', tap that instead.') + '</span></li>' +
-        '<li><span class="step-num">2</span><span>Scroll and tap <strong>Add to Home Screen</strong>. If you don\'t see it, tap <strong>View More</strong> or <strong>Edit Actions</strong>.</span></li>' +
+        '<li><span class="step-num">1</span><span>' + (pad ? 'Tap the <strong>Share</strong> icon ' + shareIcon() + ' in Safari\'s toolbar at the top.' : 'Tap the menu icon ' + safariMenuIcon() + ' at the left of Safari\'s address bar (bottom of the screen). On older iPhones, tap the <strong>Share</strong> icon ' + shareIcon() + ' at the bottom.') + '</span></li>' +
+        '<li><span class="step-num">2</span><span>' + (pad ? 'Scroll' : 'Tap <strong>Share</strong>, then scroll') + ' and tap <strong>Add to Home Screen</strong>. If you don\'t see it, tap <strong>View More</strong>.</span></li>' +
         '<li><span class="step-num">3</span><span>Tap <strong>Add</strong>. Leave <strong>Open as Web App</strong> on if it is shown.</span></li>' +
         '</ol><p class="offline-line">Works without signal on the show floor</p>';
       arrow.hidden = false;
       arrow.classList.add(pad ? "ipad" : "phone");
       arrow.innerHTML = pad ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M6 14l6 6 6-6"/></svg>';
-      arrow.innerHTML += '<span class="install-arrow-label">Safari controls</span>';
+      arrow.innerHTML += '<span class="install-arrow-label">' + (pad ? 'Safari controls' : 'Safari menu') + '</span>';
       arrow.setAttribute("aria-hidden", "true");
     } else if (isAndroid()) {
       if (deferredPrompt) {
@@ -234,19 +357,16 @@
           '</ol><p class="offline-line">Works without signal on the show floor</p>';
       }
     } else {
-      html = '<ol class="install-steps">' +
-        '<li><span class="step-num">1</span><span>Click the <strong>install icon</strong> in the address bar</span></li>' +
-        '<li><span class="step-num">2</span><span>Confirm <strong>Install</strong></span></li>' +
-        '</ol>';
-      if (deferredPrompt) html = '<button type="button" class="big-install" id="android-install">Install app</button>' + html;
-      html += '<p class="offline-line">Works without signal on the show floor</p>';
+      html = '<div id="desktop-phone-panel"></div>';
     }
-    if (!isStandalone()) {
+    if (!isStandalone() && (isIOS() || isOtherMobile())) {
       html += '<p class="offline-install-note"><strong>Open it once from your home screen with signal so it saves for offline.</strong> Wait until it says Ready offline ✓.</p>';
     } else {
       html += '<p class="offline-status" data-offline-status="saving">' + (window.shotMapOfflineStatus || "Saving map for offline…") + '</p>';
     }
     body.innerHTML = html;
+    var phonePanel = $("desktop-phone-panel");
+    if (phonePanel) renderShotPhonePanel(phonePanel, "icons/app-phone-qr.svg", "cyeleeggw.github.io");
     var copy = $("copy-map-link");
     if (copy) copy.onclick = async function () {
       try { await navigator.clipboard.writeText(location.href); copy.textContent = "Link copied"; }
@@ -276,6 +396,11 @@
         btn.textContent = "Save offline";
         var title = $("install-sheet-title");
         if (title) title.textContent = "Save offline";
+      }
+      if (!isIOS() && !isOtherMobile()) {
+        btn.textContent = "Get the app on your phone";
+        var desktopTitle = $("install-sheet-title");
+        if (desktopTitle) desktopTitle.textContent = "Get the app on your phone";
       }
       if (note) note.hidden = true;
     }
@@ -317,6 +442,7 @@
     }
     var btn = $("su-submit");
     btn.disabled = true;
+    rememberShotAppEmail(entry.email);
     try {
       if (!navigator.onLine) {
         var q = readQueue();

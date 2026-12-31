@@ -1,7 +1,7 @@
 /* Cyelee & GGW SHOT Show Map - offline service worker.
    Precaches shell, scripts, styles, fonts, icons, and all show data so the map works offline across reloads.
    Bump CACHE_VERSION whenever files change. */
-const CACHE_VERSION = "v7";
+const CACHE_VERSION = "v8";
 const CACHE = "cyelee-ggw-shot-map-" + CACHE_VERSION;
 const PRECACHE = [
   "./",
@@ -14,6 +14,10 @@ const PRECACHE = [
   "./js/routing.js",
   "./js/pwa.js",
   "./js/native.js",
+  "./js/signup.js",
+  "./css/signup.css",
+  "./privacy.html",
+  "./brand/frontline-healing-foundation.png",
   "./data/floorplan.json",
   "./data/exhibitors.json",
   "./data/deals.json",
@@ -79,8 +83,9 @@ self.addEventListener("fetch", (event) => {
   if (req.mode === "navigate") {
     event.respondWith(
       caches.open(CACHE).then(async (cache) => {
-        const idx = shellUrl();
-        const cached = (await cache.match(idx)) || (await cache.match("./index.html")) || (await cache.match(req, { ignoreSearch: true }));
+        const privacy = url.pathname.endsWith("/privacy.html");
+        const idx = privacy ? new URL("./privacy.html", self.registration ? self.registration.scope : self.location.href).href : shellUrl();
+        const cached = (await cache.match(idx)) || (privacy ? null : (await cache.match("./index.html"))) || (await cache.match(req, { ignoreSearch: true }));
         if (cached) {
           // Refresh shell in background when online
           fetch(req).then((res) => { if (res && res.ok) cache.put(idx, res.clone()); }).catch(() => {});

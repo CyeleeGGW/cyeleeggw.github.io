@@ -45,6 +45,7 @@
 <link rel="icon" href="icons/favicon-32.png" />
 <link rel="stylesheet" href="css/app.css" />
 <link rel="stylesheet" href="css/native.css" />
+<link rel="stylesheet" href="css/signup.css" />
 <script>
 window.CYELEE_GGW_ASSETS = {
  "data/exhibitors.json": "data/exhibitors.json",
@@ -71,12 +72,19 @@ window.CYELEE_GGW_ASSETS = {
       <a href="https://gulfgroupweapons.com/" target="_blank" data-external rel="noopener noreferrer" aria-label="Gulf Group Weapons"><img class="ggw" src="brand/ggw-horizontal-header-logo.png" alt="Gulf Group Weapons"></a>
     </div>
     <nav class="top-actions" aria-label="Map actions">
-      <button type="button" id="deals-open">Partner deals</button>
+      <button type="button" id="install-save" class="install-save">Install / Save offline</button>
+      <span id="installed-note" class="installed-note" hidden>Installed ✓ Works offline</span>
       <button type="button" id="share">Share</button>
       <button type="button" id="about-open">About</button>
     </nav>
   </div>
 </header>
+<div class="frontline-strip">
+  <a href="https://frontlinehealingfoundation.org/" target="_blank" rel="noopener noreferrer">
+    <img src="brand/frontline-healing-foundation.png" alt="Frontline Healing Foundation logo" width="116" height="36" />
+    <span>Proudly supporting Frontline Healing Foundation</span>
+  </a>
+</div>
 <main class="shell">
   <div class="intro">
     <div><p class="eyebrow">SHOT Show 2027 · Venetian Expo &amp; Caesars Forum</p><h1>Cyelee &amp; GGW Interactive SHOT Show Map</h1></div>
@@ -150,6 +158,10 @@ window.CYELEE_GGW_ASSETS = {
       </div>
     </section>
   </div>
+  <section class="partner-deals-bottom" id="partner-deals" aria-labelledby="partner-deals-title">
+    <h2 id="partner-deals-title">Partner deals</h2>
+    <div class="partner-deals-grid" id="partner-deals-list"></div>
+  </section>
   <footer class="bottom-bar"><span>Brought to you by Cyelee Optics &amp; Gulf Group Weapons</span><div class="instagram-links" aria-label="Instagram"><a class="instagram-link" href="https://www.instagram.com/cyeleeopticsofficial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @cyeleeopticsofficial"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@cyeleeopticsofficial</span></a><a class="instagram-link" href="https://www.instagram.com/gulfgroupweapons/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @gulfgroupweapons"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@gulfgroupweapons</span></a></div><div class="bottom-extra"><button type="button" id="photos-open" class="text-button">Floor photos</button><button type="button" id="install-open" class="text-button">Install this map</button><a href="https://shotshow.org/schedule/" target="_blank" rel="noopener noreferrer">Official event schedule</a></div></footer>
 </main>
 <div id="install-banner" class="install-banner" role="region" aria-label="Install this map" hidden>
@@ -187,5 +199,78 @@ window.CYELEE_GGW_ASSETS = {
 <p><strong>Contact.</strong> Questions: <a href="https://www.cyeleeoptics.com/pages/contact" target="_blank" rel="noopener noreferrer" data-external>cyeleeoptics.com/pages/contact</a></p>
 </div></dialog>
 <script type="module" src="js/app.js"></script>
+
+<dialog id="signup-dialog" aria-labelledby="signup-title">
+  <form class="signup-card" id="signup-form" novalidate>
+    <div class="signup-brands">
+      <img class="cyelee" src="brand/cyelee-logo.png" alt="Cyelee Optics" />
+      <span class="cross" aria-hidden="true">×</span>
+      <img class="ggw" src="brand/ggw-horizontal-header-logo.png" alt="Gulf Group Weapons" />
+    </div>
+    <h2 id="signup-title">Get the free offline SHOT Show map</h2>
+    <p class="signup-lead">Sign up once to save the map on this device.</p>
+    <div id="signup-errors" role="alert" hidden></div>
+    <div class="signup-grid">
+      <div class="signup-field">
+        <label for="su-first">First name</label>
+        <input id="su-first" name="first" autocomplete="given-name" required />
+        <span class="field-error" id="su-first-error"></span>
+      </div>
+      <div class="signup-field">
+        <label for="su-last">Last name</label>
+        <input id="su-last" name="last" autocomplete="family-name" required />
+        <span class="field-error" id="su-last-error"></span>
+      </div>
+    </div>
+    <div class="signup-field">
+      <label for="su-email">Email</label>
+      <input id="su-email" name="email" type="email" autocomplete="email" inputmode="email" required />
+      <span class="field-error" id="su-email-error"></span>
+    </div>
+    <div class="signup-field">
+      <label for="su-phone">Phone <span class="optional">(optional)</span></label>
+      <input id="su-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="su-phone-help" placeholder="(702) 555-0148" />
+      <span class="field-error" id="su-phone-help">US format, for example (702) 555-0148.</span>
+      <span class="field-error" id="su-phone-error"></span>
+    </div>
+    <div class="signup-field">
+      <label for="su-business">Business name <span class="optional">(optional)</span></label>
+      <input id="su-business" name="organization" autocomplete="organization" />
+    </div>
+    <div class="signup-field">
+      <label for="su-type">I am a…</label>
+      <select id="su-type" name="attendee_type" required>
+        <option value="">Choose one</option>
+        <option>Dealer</option>
+        <option>Media</option>
+        <option>Manufacturer</option>
+        <option>Other</option>
+      </select>
+      <span class="field-error" id="su-type-error"></span>
+    </div>
+    <div class="signup-field" id="su-other-wrap" hidden>
+      <label for="su-other">Please specify</label>
+      <input id="su-other" name="attendee_type_other" />
+      <span class="field-error" id="su-other-error"></span>
+    </div>
+    <label class="signup-check">
+      <input id="su-consent" name="consent" type="checkbox" />
+      <span>Yes, send me news and offers from Cyelee Optics by email. Unsubscribe anytime.</span>
+    </label>
+    <button class="signup-submit" id="su-submit" type="submit">Get the map</button>
+    <p class="signup-privacy">We never sell or share your info with third parties. <a href="privacy.html">Privacy</a></p>
+  </form>
+</dialog>
+<dialog id="install-sheet" aria-labelledby="install-sheet-title">
+  <div class="install-sheet-inner">
+    <div class="install-sheet-head">
+      <h2 id="install-sheet-title">Install / Save offline</h2>
+      <button type="button" id="install-sheet-close" aria-label="Close install directions">×</button>
+    </div>
+    <div id="install-sheet-body"></div>
+    <div id="install-arrow" class="install-arrow" hidden aria-hidden="true"></div>
+  </div>
+</dialog>
+<script src="js/signup.js" defer></script>
 </body>
 </html>

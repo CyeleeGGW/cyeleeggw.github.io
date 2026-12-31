@@ -1028,17 +1028,24 @@ function dialog(title,html){
  $("dialog-title").textContent=title;$("dialog-content").innerHTML=html;
  $("info-dialog").showModal();
 }
-$("deals-open").onclick=()=>{
+function renderPartnerDeals(){
+ const root=$("partner-deals-list");
+ if(!root)return;
  const visibleDeals=deals.filter(d=>d.active!==false&&((d.codes&&d.codes.length)||String(d.offer||"").trim()));
- dialog("Partner deals",visibleDeals.length?visibleDeals.map(d=>{
+ root.innerHTML=visibleDeals.length?visibleDeals.map(d=>{
    const booth=(d.booths||[]).find(b=>boothPlaces.has(String(b).toUpperCase()));
    return '<article class="deal"><h3>'+esc(d.brand)+'</h3><p>'+(d.codes||[]).map(c=>'<strong>'+esc(c.code)+'</strong> — '+esc(c.offer)).join("<br>")+(d.offer?'<br>'+esc(d.offer):"")+'</p><div class="deal-actions">'+
    (booth?'<button type="button" data-deal="'+esc(booth)+'">Directions to booth '+esc(booth)+'</button>':"")+
    (/^https:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">View deal</a>':"")+
    (/^https:\/\//.test(d.secondaryUrl||"")?'<a href="'+esc(d.secondaryUrl)+'" target="_blank" rel="noopener noreferrer">More offers</a>':"")+
    '</div></article>';
- }).join(""):"<p>No partner deals are available.</p>");
-};
+ }).join(""):"<p>No partner deals are available.</p>";
+}
+const dealsSection=$("partner-deals");
+if(dealsSection)dealsSection.addEventListener("click",e=>{
+ const b=e.target.closest("[data-deal]");
+ if(b)setDestination(boothPlaces.get(b.dataset.deal.toUpperCase()));
+});
 $("photos-open").onclick=()=>{
  dialog("Floor photos",feed.map(p=>'<figure><img class="feed-photo" src="'+esc(/^https?:\/\/|^[a-z0-9_./-]+$/i.test(assets[p.photoUrl]||"")?assets[p.photoUrl]:"") +'" alt="'+esc(p.caption||"Floor photo")+'"><figcaption>'+esc(p.caption)+" · "+esc(p.displayName)+'</figcaption></figure>').join("")||"<p>No floor photos are available.</p>");
 };
@@ -1097,7 +1104,7 @@ async function init(){
    if(bootParams.get("here")&&start&&!destination)showHerePrompt(start);
    document.body.dataset.ready="true";
    const extras=await Promise.allSettled([load("data/deals.json"),load("data/feed.json"),load("data/events.json")]);
-   if(extras[0].status==="fulfilled")deals=extras[0].value.deals||[];
+   if(extras[0].status==="fulfilled"){deals=extras[0].value.deals||[];renderPartnerDeals();}
    if(extras[1].status==="fulfilled")feed=extras[1].value.posts||[];
    if(extras[2].status==="fulfilled"){eventsSchedule=extras[2].value;const eid=new URLSearchParams(location.search).get("event");if(eid)openLinkedEvent(eid);else if(category==="event")browse("event",true);}
  }catch(err){

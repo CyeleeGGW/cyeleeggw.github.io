@@ -34,7 +34,7 @@ function showBar(){
  if(!bar){
    bar=document.createElement("button");
    bar.id="map-update-bar";bar.type="button";
-   bar.textContent="Map updated, tap to refresh";
+   bar.textContent="Map Updated, Tap To Refresh";
    bar.setAttribute("aria-live","polite");
    bar.addEventListener("click",reload);
  }

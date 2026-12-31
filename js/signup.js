@@ -256,7 +256,7 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
 
   var label = document.createElement("label");
   label.className = "phone-app-email";
-  label.textContent = "Email address";
+  label.textContent = "Email Address";
   var input = document.createElement("input");
   input.type = "email";
   input.autocomplete = "email";
@@ -269,7 +269,7 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
   var button = document.createElement("button");
   button.type = "button";
   button.className = "phone-app-send";
-  button.textContent = "Email me the link";
+  button.textContent = "Email Me The Link";
   container.appendChild(button);
   var status = document.createElement("p");
   status.className = "phone-app-status";
@@ -292,7 +292,7 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
       var mail = document.createElement("a");
       mail.href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Your Cyelee SHOT Show map") +
         "&body=" + encodeURIComponent("Open the SHOT Show map: https://www.cyeleeoptics.com/cyeleeggwmap?signed=1\n\niPhone: Tap the menu icon at the left of Safari's address bar (bottom of the screen), then Share, then Add to Home Screen (tap View More if needed), then Add. On older iPhones, tap the Share icon at the bottom.\nAndroid: In Chrome, tap Install app.");
-      mail.textContent = "Open your mail app to email the link";
+      mail.textContent = "Open Your Mail App To Email The Link";
       status.appendChild(mail);
       rememberShotAppEmail(email);
       mail.click();
@@ -309,11 +309,11 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
       var a = document.createElement("a");
       a.href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Your Cyelee SHOT Show map") +
         "&body=" + encodeURIComponent("Open the SHOT Show map: https://www.cyeleeoptics.com/cyeleeggwmap?signed=1\n\niPhone: In Safari, tap the menu icon at the left of the address bar (bottom of the screen), then Share, then Add to Home Screen.\nAndroid: In Chrome, tap Install app.");
-      a.textContent = "Email the link using your mail app";
+      a.textContent = "Email The Link Using Your Mail App";
       status.appendChild(a);
     } finally {
       button.disabled = false;
-      button.textContent = "Email me the link";
+      button.textContent = "Email Me The Link";
     }
   });
 }
@@ -332,7 +332,7 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
       html = '<p class="offline-line">Installed ✓ Works offline</p><p>Works without signal on the show floor.</p>';
     } else if (isIOS() && isIOSInApp()) {
       html = '<p>Open this map in <strong>Safari</strong> to add it to your Home Screen.</p>' +
-        '<button type="button" class="copy-link" id="copy-map-link">Copy link</button>' +
+        '<button type="button" class="copy-link" id="copy-map-link">Copy Link</button>' +
         '<p class="offline-line">Works without signal on the show floor</p>';
     } else if (isIOS()) {
       var pad = isIPad();
@@ -370,7 +370,7 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
     var copy = $("copy-map-link");
     if (copy) copy.onclick = async function () {
       var sharedLink = "https://www.cyeleeoptics.com/cyeleeggwmap" + location.search + location.hash;
-      try { await navigator.clipboard.writeText(sharedLink); copy.textContent = "Link copied"; }
+      try { await navigator.clipboard.writeText(sharedLink); copy.textContent = "Link Copied"; }
       catch (e) { copy.textContent = sharedLink; }
     };
     var inst = $("android-install");
@@ -394,14 +394,14 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
     } else {
       btn.hidden = false;
       if (isIOS()) {
-        btn.textContent = "Save offline";
+        btn.textContent = "Save Offline";
         var title = $("install-sheet-title");
-        if (title) title.textContent = "Save offline";
+        if (title) title.textContent = "Save Offline";
       }
       if (!isIOS() && !isOtherMobile()) {
-        btn.textContent = "Get the app on your phone";
+        btn.textContent = "Get The App On Your Phone";
         var desktopTitle = $("install-sheet-title");
-        if (desktopTitle) desktopTitle.textContent = "Get the app on your phone";
+        if (desktopTitle) desktopTitle.textContent = "Get The App On Your Phone";
       }
       if (note) note.hidden = true;
     }

@@ -156,8 +156,8 @@ export function installPlan(ctx) {
   function stopHtml(s, index, list, flags, untimed) {
     const flag = flags.get(s.id);
     const move = untimed ? '<div class="plan-move">' +
-      '<button type="button" data-plan-up="' + esc(s.id) + '" aria-label="Move ' + esc(s.title) + ' up"' + (index === 0 ? " disabled" : "") + '>Move up</button>' +
-      '<button type="button" data-plan-down="' + esc(s.id) + '" aria-label="Move ' + esc(s.title) + ' down"' + (index === list.length - 1 ? " disabled" : "") + '>Move down</button>' +
+      '<button type="button" data-plan-up="' + esc(s.id) + '" aria-label="Move ' + esc(s.title) + ' up"' + (index === 0 ? " disabled" : "") + '>Move Up</button>' +
+      '<button type="button" data-plan-down="' + esc(s.id) + '" aria-label="Move ' + esc(s.title) + ' down"' + (index === list.length - 1 ? " disabled" : "") + '>Move Down</button>' +
       '</div>' : "";
     const cal = calendarLinks(s, day);
     return '<article class="plan-stop" data-stop-id="' + esc(s.id) + '">' +
@@ -197,7 +197,7 @@ export function installPlan(ctx) {
     const cal = calendarEvent(s, date);
     if (!cal) return "";
     const g = googleUrl(cal);
-    return '<button type="button" class="cal-ics" data-plan-ics="' + esc(s.id) + '">Add to calendar</button>' +
+    return '<button type="button" class="cal-ics" data-plan-ics="' + esc(s.id) + '">Add To Calendar</button>' +
       (/^https:\/\/calendar\.google\.com\//.test(g) ? '<a class="cal-google" href="' + esc(g) + '" target="_blank" rel="noopener noreferrer">Google Calendar</a>' : "");
   }
   function buildPlanIcs(items) {
@@ -302,18 +302,18 @@ export function installPlan(ctx) {
     const v = s || { title: "", location: "", start: "", end: "", notes: "", place: "" };
     return '<form class="plan-form" id="plan-form">' +
       '<label>Title<input name="title" required maxlength="160" value="' + esc(v.title) + '"></label>' +
-      '<label>Booth or location<input name="location" maxlength="160" value="' + esc(v.location) + '" placeholder="Optional"></label>' +
-      '<div class="plan-times"><label>Start time<input name="start" type="time" value="' + esc(v.start) + '"></label>' +
-      '<label>End time<input name="end" type="time" value="' + esc(v.end) + '"></label></div>' +
+      '<label>Booth Or Location<input name="location" maxlength="160" value="' + esc(v.location) + '" placeholder="Optional"></label>' +
+      '<div class="plan-times"><label>Start Time<input name="start" type="time" value="' + esc(v.start) + '"></label>' +
+      '<label>End Time<input name="end" type="time" value="' + esc(v.end) + '"></label></div>' +
       '<label>Notes<textarea name="notes" maxlength="500" rows="3">' + esc(v.notes) + '</textarea></label>' +
-      '<div class="plan-form-actions"><button type="submit" class="primary">' + (s ? "Save stop" : "Add stop") + '</button>' +
+      '<div class="plan-form-actions"><button type="submit" class="primary">' + (s ? "Save Stop" : "Add Stop") + '</button>' +
       '<button type="button" data-plan-cancel>Cancel</button></div>' +
     '</form>';
   }
 
   function legsHtml() {
     if (routedDay !== day || !legs.length) return "";
-    return '<div class="plan-legs" id="plan-legs"><h3>Walking between stops</h3>' +
+    return '<div class="plan-legs" id="plan-legs"><h3>Walking Between Stops</h3>' +
       legs.map((leg, i) => '<button type="button" class="plan-leg" data-plan-leg="' + i + '">' +
         '<strong>' + esc(leg.fromTitle) + ' to ' + esc(leg.toTitle) + '</strong>' +
         '<span>' + esc(leg.detail) + '</span></button>').join("") +
@@ -331,18 +331,18 @@ export function installPlan(ctx) {
     if (pendingImport) {
       const n = DAYS.reduce((sum, d) => sum + pendingImport.days[d.date].length, 0);
       html += '<div class="plan-import" id="plan-import"><p>A shared plan with ' + n + (n === 1 ? " stop" : " stops") + ' is ready to import.</p>' +
-        '<div class="plan-actions"><button type="button" class="primary" data-plan-import="add">Add to my plan</button>' +
-        '<button type="button" data-plan-import="replace">Replace my plan</button>' +
-        '<button type="button" data-plan-import="dismiss">Not now</button></div></div>';
+        '<div class="plan-actions"><button type="button" class="primary" data-plan-import="add">Add To My Plan</button>' +
+        '<button type="button" data-plan-import="replace">Replace My Plan</button>' +
+        '<button type="button" data-plan-import="dismiss">Not Now</button></div></div>';
     }
     html += '<div class="plan-days" role="group" aria-label="Choose a show day">' +
       DAYS.map(d => '<button type="button" data-plan-day="' + d.date + '" aria-pressed="' + (day === d.date) + '" class="' + (day === d.date ? "active" : "") + '">' + d.label + '</button>').join("") +
       '</div>';
     html += '<div class="plan-actions">' +
       '<button type="button" id="plan-add-cyelee">Add Cyelee Optics · Booth 41935</button>' +
-      '<button type="button" id="plan-custom-open">Add a custom stop</button>' +
+      '<button type="button" id="plan-custom-open">Add A Custom Stop</button>' +
       '</div>';
-    html += '<div class="plan-search"><label for="plan-search">Add a booth, exhibitor, food, or amenity</label>' +
+    html += '<div class="plan-search"><label for="plan-search">Add A Booth, Exhibitor, Food, Or Amenity</label>' +
       '<input id="plan-search" type="search" autocomplete="off" placeholder="Search booths, food, or amenities" value="' + esc(searchText) + '">' +
       '<div id="plan-search-results" class="plan-search-results"></div></div>';
     if (formOpen || editing) {
@@ -353,20 +353,20 @@ export function installPlan(ctx) {
       html += '<p class="plan-empty">' + EMPTY + '</p>';
     } else {
       if (timed.length) {
-        html += '<h3 class="plan-section">Timed stops</h3><div class="plan-list" id="plan-timed">' +
+        html += '<h3 class="plan-section">Timed Stops</h3><div class="plan-list" id="plan-timed">' +
           timed.map((s, i) => stopHtml(s, i, timed, flags, false)).join("") + '</div>';
       }
       if (untimed.length) {
-        html += '<h3 class="plan-section">Stops without a time</h3><div class="plan-list" id="plan-untimed">' +
+        html += '<h3 class="plan-section">Stops Without A Time</h3><div class="plan-list" id="plan-untimed">' +
           untimed.map((s, i) => stopHtml(s, i, untimed, flags, true)).join("") + '</div>';
       }
     }
     html += legsHtml();
     html += '<div class="plan-actions plan-footer-actions">' +
-      '<button type="button" class="primary" id="plan-route">Route my day</button>' +
-      '<button type="button" id="plan-export-day">Export this day</button>' +
-      '<button type="button" id="plan-export-all">Export whole plan</button>' +
-      '<button type="button" id="plan-share">Share my plan</button>' +
+      '<button type="button" class="primary" id="plan-route">Route My Day</button>' +
+      '<button type="button" id="plan-export-day">Export This Day</button>' +
+      '<button type="button" id="plan-export-all">Export Whole Plan</button>' +
+      '<button type="button" id="plan-share">Share My Plan</button>' +
       '</div>';
     html += '</div>';
     $("browse-list").innerHTML = html;
@@ -379,7 +379,7 @@ export function installPlan(ctx) {
     const q = searchText.trim();
     if (!q) { box.innerHTML = ""; return; }
     const hits = ctx.search(q).filter(p => p.category !== "hall").slice(0, 8);
-    box.innerHTML = hits.length ? hits.map(p => '<button type="button" class="plan-search-hit" data-plan-place="' + esc(p.id) + '"><strong>' + esc(p.name) + '</strong><span>' + esc(ctx.subtitle(p)) + '</span><span>Add to plan</span></button>').join("") : '<p class="empty">No matching locations.</p>';
+    box.innerHTML = hits.length ? hits.map(p => '<button type="button" class="plan-search-hit" data-plan-place="' + esc(p.id) + '"><strong>' + esc(p.name) + '</strong><span>' + esc(ctx.subtitle(p)) + '</span><span>Add To Plan</span></button>').join("") : '<p class="empty">No matching locations.</p>';
   }
 
   function moveUntimed(id, dir) {
@@ -569,7 +569,7 @@ export function installPlan(ctx) {
       b.type = "button";
       b.className = "plan-add";
       b.dataset.planAdd = place.id;
-      b.textContent = "Add to plan";
+      b.textContent = "Add To Plan";
       const row = box.querySelector("div");
       (row || box).appendChild(b);
     }

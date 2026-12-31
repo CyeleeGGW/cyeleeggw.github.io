@@ -40,7 +40,7 @@
 <meta name="apple-mobile-web-app-title" content="SHOT Map" />
 <meta name="application-name" content="SHOT Map" />
 <meta name="theme-color" content="#0b0b0c" />
-<meta name="app-version" content="v19" />
+<meta name="app-version" content="v20" />
 <meta name="color-scheme" content="dark" />
 <meta name="format-detection" content="telephone=no" />
 <link rel="icon" href="icons/favicon-32.png" />
@@ -78,24 +78,25 @@ window.CYELEE_GGW_ASSETS = {
     </div>
     
     <nav class="top-actions" aria-label="Map actions">
-      <button type="button" id="install-save" class="install-save">Install / Save offline</button>
+      <button type="button" id="install-save" class="install-save">Install / Save Offline</button>
       <span id="installed-note" class="installed-note" hidden>Installed ✓ Works offline</span>
-      <details class="header-more"><summary>More</summary><div class="header-menu"><button type="button" id="share">Share map link</button><button type="button" id="about-open">About</button></div></details>
+      <details class="header-more"><summary>More</summary><div class="header-menu"><button type="button" id="share">Share Map Link</button><button type="button" id="about-open">About</button></div></details>
     </nav>
   </div>
 </header>
 <p class="frontline-strip">Proudly supporting the veteran community with this year&#39;s non-profit partner <a href="https://frontlinehealingfoundation.org/" target="_blank" rel="noopener noreferrer">Frontline Healing Foundation</a></p>
+<div class="frontline-donate-row"><a class="frontline-donate" id="frontline-donate" href="https://frontlinehealingfoundation.org/donations/" target="_blank" rel="noopener noreferrer" data-external>Donate To Frontline Healing Foundation</a></div>
 <main class="shell">
   <div class="intro">
-    <div><p class="eyebrow">SHOT Show® 2027 · Venetian Expo &amp; Caesars Forum</p><h1>SHOT Show map</h1><p class="offline-status" id="offline-status" data-offline-status="saving" role="status" aria-live="polite">Saving map for offline…</p></div>
-    <div class="intro-actions"><button type="button" id="visit-cyelee" class="outline">Go to Cyelee · Booth 41935</button></div>
+    <div><p class="eyebrow">SHOT Show® 2027 · Venetian Expo &amp; Caesars Forum</p><h1>SHOT Show Map</h1><p class="offline-status" id="offline-status" data-offline-status="saving" role="status" aria-live="polite">Saving map for offline…</p></div>
+    <div class="intro-actions"><button type="button" id="visit-cyelee" class="outline">Go To Cyelee · Booth 41935</button></div>
   </div>
   <div class="categories" id="categories" aria-label="Browse destinations"></div>
   <div class="workspace">
     <aside class="controls" aria-label="Plan your walk">
       <div class="route-form">
         <div class="field">
-          <div class="field-label"><span class="dot start-dot" aria-hidden="true"></span><label for="start">Starting point</label></div>
+          <div class="field-label"><span class="dot start-dot" aria-hidden="true"></span><label for="start">Starting Point</label></div>
           <div class="combo">
             <input id="start" type="search" autocomplete="off" placeholder="Booth, entrance, or landmark" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="start-results">
             <div id="start-results" class="results" role="listbox" hidden></div>
@@ -110,21 +111,21 @@ window.CYELEE_GGW_ASSETS = {
             <div id="destination-results" class="results" role="listbox" hidden></div>
           </div>
         </div>
-      <details class="more-controls route-more"><summary>More options</summary><div class="more-content"><div class="small-actions">
-            <button type="button" id="pick-start" class="text-button" aria-pressed="false">Tap map to set start</button>
-            <button type="button" id="locate" class="text-button">Use my location</button>
+      <details class="more-controls route-more"><summary>More Options</summary><div class="more-content"><div class="small-actions">
+            <button type="button" id="pick-start" class="text-button" aria-pressed="false">Tap Map To Set Start</button>
+            <button type="button" id="locate" class="text-button">Use My Location</button>
           </div><button type="button" id="swap" class="swap" aria-label="Swap starting point and destination"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14"/><path d="M4 15l3 3 3-3"/><path d="M17 20V6"/><path d="M14 9l3-3 3 3"/></svg> Swap</button></div></details>
       </div>
       <div id="status" class="status" role="status" aria-live="polite">Loading floor plans…</div>
       <section id="directions" class="directions" hidden aria-labelledby="directions-title">
-        <div class="directions-head"><div><p class="eyebrow">Walking directions</p><h2 id="directions-title"></h2></div><button type="button" id="clear" class="text-button">Clear</button></div>
+        <div class="directions-head"><div><p class="eyebrow">Walking Directions</p><h2 id="directions-title"></h2></div><button type="button" id="clear" class="text-button">Clear</button></div>
         <p id="summary" class="summary"></p>
         <div id="legs" class="legs"></div>
         <ol id="steps"></ol>
         <p class="note">Routes and times are estimates. Follow venue signs and staff directions.</p>
       </section>
       <section id="browse" class="browse" aria-labelledby="browse-title">
-        <h2 id="browse-title">Entrances &amp; landmarks</h2>
+        <h2 id="browse-title">Entrances &amp; Landmarks</h2>
         <p id="browse-note" class="note">Choose a starting point, then search for your destination.</p>
         <div id="browse-list"></div>
       </section>
@@ -142,34 +143,34 @@ window.CYELEE_GGW_ASSETS = {
         <div id="tap-hint" class="tap-hint" hidden></div>
         <div id="selected" class="selected" hidden></div>
       </div>
-      <details class="more-controls map-more"><summary>Map options and legend</summary><div class="more-content"><div class="mode" role="group" aria-label="Map tap action">
+      <div class="dealer-row"><a class="dealer-button" id="become-dealer" href="https://app.oryxdtr.com/portal/cyelee-optics" target="_blank" rel="noopener noreferrer">Become A Cyelee Dealer</a></div>
+      <details class="more-controls map-more"><summary>Map Options And Legend</summary><div class="more-content"><div class="mode" role="group" aria-label="Map tap action">
           <button type="button" data-mode="select" class="active" aria-pressed="true">Select</button>
-          <button type="button" data-mode="start" aria-pressed="false">Set start</button>
-          <button type="button" data-mode="end" aria-pressed="false">Set destination</button>
+          <button type="button" data-mode="start" aria-pressed="false">Set Start</button>
+          <button type="button" data-mode="end" aria-pressed="false">Set Destination</button>
         </div><div class="map-footer">
         <span><i class="legend start-dot"></i>Start</span>
         <span><i class="legend end-dot"></i>Destination</span>
         <span><i class="legend cyelee-dot"></i>Cyelee</span>
-        <span><i class="legend amenity-dot"></i>Amenities &amp; events</span>
+        <span><i class="legend amenity-dot"></i>Amenities &amp; Events</span>
         <span class="pan-help">Drag to pan · Pinch or scroll to zoom</span>
       </div></div></details>
     </section>
   </div>
-  <div class="partner-deals-bottom" id="partner-deals" hidden><button type="button" id="shopify-deals-open" class="quiet-button" aria-haspopup="dialog" aria-controls="shopify-deals-dialog">Partner deals</button></div>
-  <div class="dealer-row"><a class="dealer-button" id="become-dealer" href="https://app.oryxdtr.com/portal/cyelee-optics" target="_blank" rel="noopener noreferrer">Become a Cyelee dealer</a></div>
-  <footer class="bottom-bar"><span>Brought to you by Cyelee Optics &amp; Gulf Group Weapons</span><div class="instagram-links" aria-label="Instagram"><a class="instagram-link" href="https://www.instagram.com/cyeleeopticsofficial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @cyeleeopticsofficial"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@cyeleeopticsofficial</span></a><a class="instagram-link" href="https://www.instagram.com/gulfgroupweapons/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @gulfgroupweapons"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@gulfgroupweapons</span></a></div><div class="bottom-extra"><button type="button" id="photos-open" class="text-button" hidden>Floor photos</button><button type="button" id="install-open" class="text-button">Install this map</button><a href="https://shotshow.org/schedule/" target="_blank" rel="noopener noreferrer">Official event schedule</a></div></footer>
+  <div class="partner-deals-bottom" id="partner-deals" hidden><button type="button" id="shopify-deals-open" class="quiet-button" aria-haspopup="dialog" aria-controls="shopify-deals-dialog">Partner Deals</button></div>
+  <footer class="bottom-bar"><span>Brought to you by Cyelee Optics &amp; Gulf Group Weapons</span><div class="instagram-links" aria-label="Instagram"><a class="instagram-link" href="https://www.instagram.com/cyeleeopticsofficial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @cyeleeopticsofficial"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@cyeleeopticsofficial</span></a><a class="instagram-link" href="https://www.instagram.com/gulfgroupweapons/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @gulfgroupweapons"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@gulfgroupweapons</span></a></div><div class="bottom-extra"><button type="button" id="photos-open" class="text-button" hidden>Floor Photos</button><button type="button" id="install-open" class="text-button">Install This Map</button><a href="https://shotshow.org/schedule/" target="_blank" rel="noopener noreferrer">Official Event Schedule</a></div></footer>
 <p class="site-disclaimer">Unofficial guide. Not affiliated with or endorsed by NSSF. SHOT Show® is a registered trademark of the National Shooting Sports Foundation, Inc. Show information is sourced from shotshow.org. For official details, see <a href="https://shotshow.org/" target="_blank" rel="noopener noreferrer">shotshow.org</a> and the <a href="https://shotshow.org/schedule/" target="_blank" rel="noopener noreferrer">official schedule</a>.</p>
 </main>
 <div id="install-banner" class="install-banner" role="region" aria-label="Install this map" hidden>
   <img src="icons/icon-96.png" alt="" width="40" height="40" />
-  <div class="install-text"><strong>Install this map</strong><span id="install-msg">Add it to your home screen. It works offline at the show.</span></div>
+  <div class="install-text"><strong>Install This Map</strong><span id="install-msg">Add it to your home screen. It works offline at the show.</span></div>
   <button type="button" id="install-btn" class="install-btn">Install</button>
   <button type="button" id="install-close" class="install-close" aria-label="Dismiss install hint">&#215;</button>
 </div>
 <div id="toast" role="status" hidden></div>
 <dialog id="info-dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" id="dialog-close" aria-label="Close">Close</button></div><div id="dialog-content"></div></dialog>
 
-<dialog id="about-dialog" class="about-dialog"><div class="dialog-head"><h2>About this app</h2><button type="button" id="about-close" aria-label="Close">Close</button></div>
+<dialog id="about-dialog" class="about-dialog"><div class="dialog-head"><h2>About This App</h2><button type="button" id="about-close" aria-label="Close">Close</button></div>
 <div class="about-body">
 <p>The <strong>Cyelee &amp; GGW SHOT Map</strong> is a free, offline walking map of SHOT Show 2027 at the Venetian Expo and Caesars Forum in Las Vegas, January 19&ndash;22, 2027. It is brought to you by Cyelee Optics and Gulf Group Weapons.</p>
 <ul>
@@ -181,10 +182,10 @@ window.CYELEE_GGW_ASSETS = {
 <p class="about-offline"><strong>Works offline.</strong> Floor plans, exhibitor lists, deals and photos are stored inside the app, so no signal is needed on the show floor.</p>
 <p><strong>Privacy.</strong> This app does not collect, store or share personal data. Location is optional: if you tap &ldquo;Use my location&rdquo;, your position is checked on your phone only to suggest the nearest venue entrance and is never sent anywhere. Your saved starting point stays on this device.</p>
 <p>Routes and times are estimates. Follow venue signs and staff directions.</p>
-<div class="about-links"><a href="https://www.cyeleeoptics.com/" target="_blank" rel="noopener noreferrer" data-external>cyeleeoptics.com</a><a href="https://gulfgroupweapons.com/" target="_blank" rel="noopener noreferrer" data-external>gulfgroupweapons.com</a><a href="#" id="about-privacy" data-internal>Privacy policy</a></div>
+<div class="about-links"><a href="https://www.cyeleeoptics.com/" target="_blank" rel="noopener noreferrer" data-external>cyeleeoptics.com</a><a href="https://gulfgroupweapons.com/" target="_blank" rel="noopener noreferrer" data-external>gulfgroupweapons.com</a><a href="#" id="about-privacy" data-internal>Privacy Policy</a></div>
 <p class="about-version">Version 1.0.0 &middot; Map data snapshot: December 30, 2026</p>
 </div></dialog>
-<dialog id="privacy-dialog" class="about-dialog"><div class="dialog-head"><h2>Privacy policy</h2><button type="button" id="privacy-close" aria-label="Close">Close</button></div>
+<dialog id="privacy-dialog" class="about-dialog"><div class="dialog-head"><h2>Privacy Policy</h2><button type="button" id="privacy-close" aria-label="Close">Close</button></div>
 <div class="about-body">
 <p><em>Effective December 30, 2026. Cyelee Optics.</em></p>
 <p>The Cyelee &amp; GGW SHOT Map app does not collect, store, transmit or sell any personal information. It has no accounts, no advertising, no analytics and no tracking.</p>
@@ -196,7 +197,7 @@ window.CYELEE_GGW_ASSETS = {
 </div></dialog>
 <script type="module" src="js/app.js"></script>
 
-<dialog id="shopify-deals-dialog" hidden class="map-popup" aria-labelledby="shopify-deals-dialog-title"><div class="map-popup-head"><h2 id="shopify-deals-dialog-title">Partner deals</h2><button type="button" class="map-popup-close" data-close-popup="shopify-deals-dialog" aria-label="Close partner deals"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="partner-deals-list" class="popup-deals"><p>Loading partner deals…</p></div><p id="copy-status" class="sr-only" role="status" aria-live="polite"></p></dialog>
+<dialog id="shopify-deals-dialog" hidden class="map-popup" aria-labelledby="shopify-deals-dialog-title"><div class="map-popup-head"><h2 id="shopify-deals-dialog-title">Partner Deals</h2><button type="button" class="map-popup-close" data-close-popup="shopify-deals-dialog" aria-label="Close partner deals"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="partner-deals-list" class="popup-deals"><p>Loading partner deals…</p></div><p id="copy-status" class="sr-only" role="status" aria-live="polite"></p></dialog>
 <dialog id="signup-dialog" aria-labelledby="signup-title">
   <form class="signup-card" id="signup-form" novalidate>
     <div class="signup-brands">
@@ -204,17 +205,17 @@ window.CYELEE_GGW_ASSETS = {
       <span class="cross" aria-hidden="true">×</span>
       <img class="ggw" src="brand/ggw-horizontal-header-logo.png" alt="Gulf Group Weapons" />
     </div>
-    <h2 id="signup-title">Get the free offline SHOT Show® map</h2>
+    <h2 id="signup-title">Get The Free Offline SHOT Show® Map</h2>
     <p class="signup-lead">Sign up once to save the map on this device.</p>
     <div id="signup-errors" role="alert" hidden></div>
     <div class="signup-grid">
       <div class="signup-field">
-        <label for="su-first">First name</label>
+        <label for="su-first">First Name</label>
         <input id="su-first" name="first" autocomplete="given-name" required />
         <span class="field-error" id="su-first-error"></span>
       </div>
       <div class="signup-field">
-        <label for="su-last">Last name</label>
+        <label for="su-last">Last Name</label>
         <input id="su-last" name="last" autocomplete="family-name" required />
         <span class="field-error" id="su-last-error"></span>
       </div>
@@ -225,19 +226,19 @@ window.CYELEE_GGW_ASSETS = {
       <span class="field-error" id="su-email-error"></span>
     </div>
     <div class="signup-field">
-      <label for="su-phone">Phone <span class="optional">(optional)</span></label>
+      <label for="su-phone">Phone <span class="optional">(Optional)</span></label>
       <input id="su-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" aria-describedby="su-phone-help" placeholder="(702) 555-0148" />
       <span class="field-error" id="su-phone-help">US format, for example (702) 555-0148.</span>
       <span class="field-error" id="su-phone-error"></span>
     </div>
     <div class="signup-field">
-      <label for="su-business">Business name <span class="optional">(optional)</span></label>
+      <label for="su-business">Business Name <span class="optional">(Optional)</span></label>
       <input id="su-business" name="organization" autocomplete="organization" />
     </div>
     <div class="signup-field">
-      <label for="su-type">I am a…</label>
+      <label for="su-type">I Am A…</label>
       <select id="su-type" name="attendee_type" required>
-        <option value="">Choose one</option>
+        <option value="">Choose One</option>
         <option>Dealer</option>
         <option>Media</option>
         <option>Manufacturer</option>
@@ -246,7 +247,7 @@ window.CYELEE_GGW_ASSETS = {
       <span class="field-error" id="su-type-error"></span>
     </div>
     <div class="signup-field" id="su-other-wrap" hidden>
-      <label for="su-other">Please specify</label>
+      <label for="su-other">Please Specify</label>
       <input id="su-other" name="attendee_type_other" />
       <span class="field-error" id="su-other-error"></span>
     </div>
@@ -254,14 +255,14 @@ window.CYELEE_GGW_ASSETS = {
       <input id="su-consent" name="consent" type="checkbox" />
       <span>Yes, send me news and offers from Cyelee Optics by email. Unsubscribe anytime.</span>
     </label>
-    <button class="signup-submit" id="su-submit" type="submit">Get the map</button>
+    <button class="signup-submit" id="su-submit" type="submit">Get The Map</button>
     <p class="signup-privacy">We never sell or share your info with third parties. <a href="privacy.html">Privacy</a></p>
   </form>
 </dialog>
 <dialog id="install-sheet" aria-labelledby="install-sheet-title">
   <div class="install-sheet-inner">
     <div class="install-sheet-head">
-      <h2 id="install-sheet-title">Install / Save offline</h2>
+      <h2 id="install-sheet-title">Install / Save Offline</h2>
       <button type="button" id="install-sheet-close" aria-label="Close install directions">×</button>
     </div>
     <div id="install-sheet-body"></div>

@@ -164,7 +164,7 @@
       setTimeout(function () {
         if (dismissed() || isStandalone()) return;
         show("ios");
-        setDismissed(); // one-time hint; the footer "Install this map" button can show it again
+        setDismissed(); // one-time hint; the footer "Install This Map" button can show it again
       }, 1500);
     }
   }

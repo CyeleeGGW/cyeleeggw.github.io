@@ -275,7 +275,7 @@ function syncMobileRouteBar(){
   if(!route){bar.hidden=true;bar.innerHTML="";return;}
   const {feet,minutes}=route;
   const distText=(minutes?"About "+minutes+(minutes===1?" min":" mins"):"Here")+" · "+feetText(feet);
-  bar.innerHTML='<div class="mrb-info"><strong>'+esc(label(destination))+'</strong><span>'+esc(distText)+'</span></div><button type="button" id="mrb-steps">View steps</button>';
+  bar.innerHTML='<div class="mrb-info"><strong>'+esc(label(destination))+'</strong><span>'+esc(distText)+'</span></div><button type="button" id="mrb-steps">View Steps</button>';
   bar.hidden=false;
   const btn=document.getElementById("mrb-steps");
   if(btn)btn.onclick=()=>{$("directions").hidden=false;$("browse").hidden=true;$("directions").scrollIntoView({behavior:"smooth",block:"start"});};
@@ -290,7 +290,7 @@ function calendarButtonsHtml(ev){
   const cal=eventCalendar(ev);
   if(!cal)return "";
   const g=googleUrl(cal);
-  return '<div class="cal-actions"><button type="button" class="cal-ics" data-cal-event="'+esc(ev.id)+'">Add to calendar</button>'+
+  return '<div class="cal-actions"><button type="button" class="cal-ics" data-cal-event="'+esc(ev.id)+'">Add To Calendar</button>'+
     (/^https:\/\/calendar\.google\.com\//.test(g)?'<a class="cal-google" href="'+esc(g)+'" target="_blank" rel="noopener noreferrer">Google Calendar</a>':"")+'</div>';
 }
 function boothCalendarHtml(p){
@@ -299,7 +299,7 @@ function boothCalendarHtml(p){
   const cal=boothCalendar(p,{slot});
   const g=googleUrl(cal);
   const key=encodePlace(p);
-  return '<div class="cal-actions booth-cal"><button type="button" class="cal-ics" data-cal-booth="'+esc(key)+'">Add booth visit to calendar</button>'+
+  return '<div class="cal-actions booth-cal"><button type="button" class="cal-ics" data-cal-booth="'+esc(key)+'">Add Booth Visit To Calendar</button>'+
     (/^https:\/\/calendar\.google\.com\//.test(g)?'<a class="cal-google" href="'+esc(g)+'" target="_blank" rel="noopener noreferrer">Google Calendar</a>':"")+
     '<span class="cal-note">'+esc(slotLabel(slot))+' · 30 min · adjust in your calendar</span></div>';
 }
@@ -462,7 +462,7 @@ function setupCombo(id){
     const q=input.value;
     results=search(q===label(id==="start"?start:destination)?"":q);
     index=-1;
-    box.innerHTML=results.length?results.map((p,i)=>'<div class="search-hit"><button type="button" role="option" aria-selected="false" id="'+id+'-option-'+i+'" data-index="'+i+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+' · '+esc(categoryName(p.category))+(p.aliases.length?' · '+esc(p.aliases.slice(0,2).join(", ")):'')+'</span></button><button type="button" class="plan-add" data-plan-add="'+esc(p.id)+'">Add to plan</button></div>').join(""):'<p class="empty">No matching locations. Try another name or booth number.</p>';
+    box.innerHTML=results.length?results.map((p,i)=>'<div class="search-hit"><button type="button" role="option" aria-selected="false" id="'+id+'-option-'+i+'" data-index="'+i+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+' · '+esc(categoryName(p.category))+(p.aliases.length?' · '+esc(p.aliases.slice(0,2).join(", ")):'')+'</span></button><button type="button" class="plan-add" data-plan-add="'+esc(p.id)+'">Add To Plan</button></div>').join(""):'<p class="empty">No matching locations. Try another name or booth number.</p>';
     box.hidden=false;input.setAttribute("aria-expanded","true");
   }
   function choose(p){
@@ -515,7 +515,7 @@ document.addEventListener("pointerdown",e=>{
 });
 
 const categories=[
-  ["booth","Exhibitors"],["hall","Halls & floors"],
+  ["booth","Exhibitors"],["hall","Halls & Floors"],
   ["food","Food"],["restroom","Restrooms"],["amenity","Amenities"],["entrance","Entrances"],["plan","My Plan"],["updates","Live Updates"],["event","Events"]
 ];
 function resolveEventPlace(placeId){
@@ -539,7 +539,7 @@ function renderEventCardsHtml(evs){
       const hay=(ev.title+" "+ev.day+" "+ev.time+" "+ev.location+" "+ev.venue+" "+ev.category+" "+(ev.note||"")).toLowerCase();
       return q.split(/\s+/).every(t=>hay.includes(t));
     });
-    return '<p class="empty">No scheduled events match your filter for this day.'+(anyAll?' <button type="button" class="text-button" data-ev-day="all">Search all days</button>':"")+'</p>';
+    return '<p class="empty">No scheduled events match your filter for this day.'+(anyAll?' <button type="button" class="text-button" data-ev-day="all">Search All Days</button>':"")+'</p>';
   }
   const byDay=new Map();
   for(const ev of filtered){
@@ -555,9 +555,9 @@ function renderEventCardsHtml(evs){
         '<div class="event-meta"><span class="event-time">'+esc(ev.time)+'</span><span class="event-cat">'+esc(ev.category)+'</span></div>'+
         '<strong>'+esc(ev.title)+'</strong>'+
         '<span class="event-loc">'+esc(ev.location)+' · '+esc(ev.venue)+'</span>'+
-        '<div class="event-actions"><button type="button" class="plan-add" data-plan-event="'+esc(ev.id)+'">Add to plan</button></div>'+
+        '<div class="event-actions"><button type="button" class="plan-add" data-plan-event="'+esc(ev.id)+'">Add To Plan</button></div>'+
         (ev.note?'<span class="event-note">'+esc(ev.note)+'</span>':"")+
-        (target?'<div class="event-actions"><button type="button" class="event-dir" data-go="'+esc(target.id)+'">Get directions</button><button type="button" class="browse-start" data-start="'+esc(target.id)+'" aria-label="Start at '+esc(ev.title)+'">Start here</button></div>':
+        (target?'<div class="event-actions"><button type="button" class="event-dir" data-go="'+esc(target.id)+'">Get Directions</button><button type="button" class="browse-start" data-start="'+esc(target.id)+'" aria-label="Start at '+esc(ev.title)+'">Start Here</button></div>':
           '<span class="event-unmapped">Off-site or room not on indoor floor plan</span>')+
         calendarButtonsHtml(ev)+
       '</article>';
@@ -573,23 +573,23 @@ function renderEventsSchedule(){
   if(!eventDayFilter)eventDayFilter=defaultEventDay(evs);
   const daySelect='<div class="event-day-bar"><label for="event-day-select">Date:</label><select id="event-day-select" aria-label="Filter events by date">'+
     days.map(d=>'<option value="'+esc(d.date)+'"'+(eventDayFilter===d.date?' selected':'')+'>'+esc(d.day)+'</option>').join("")+
-    '<option value="all"'+(eventDayFilter==="all"?' selected':'')+'>All days ('+evs.length+' events)</option>'+
+    '<option value="all"'+(eventDayFilter==="all"?' selected':'')+'>All Days ('+evs.length+' events)</option>'+
   '</select></div>';
   const dayChips='<div class="event-days" role="group" aria-label="Filter events by day">'+
     days.map(d=>'<button type="button" data-ev-day="'+esc(d.date)+'" class="'+(eventDayFilter===d.date?"active":"")+'" aria-pressed="'+(eventDayFilter===d.date)+'">'+esc(d.shortDay)+'</button>').join("")+
-    '<button type="button" data-ev-day="all" class="'+(eventDayFilter==="all"?"active":"")+'" aria-pressed="'+(eventDayFilter==="all")+'">All days</button>'+
+    '<button type="button" data-ev-day="all" class="'+(eventDayFilter==="all"?"active":"")+'" aria-pressed="'+(eventDayFilter==="all")+'">All Days</button>'+
   '</div>';
-  const searchBar='<div class="event-search-wrap"><label class="sr-only" for="event-search">Search events</label><input id="event-search" type="search" autocomplete="off" placeholder="Search events, times, or venues…" value="'+esc(eventQuery)+'"></div>';
+  const searchBar='<div class="event-search-wrap"><label class="sr-only" for="event-search">Search Events</label><input id="event-search" type="search" autocomplete="off" placeholder="Search events, times, or venues…" value="'+esc(eventQuery)+'"></div>';
   const srcUrl=(eventsSchedule&&/^https:\/\//.test(eventsSchedule.source||""))?eventsSchedule.source:"https://shotshow.org/schedule/";
   const updated=(eventsSchedule&&eventsSchedule.lastUpdated)||"December 30, 2026";
   const cite='<p class="event-source">Source: <a href="'+esc(srcUrl)+'" target="_blank" rel="noopener noreferrer">Official SHOT Show 2027 Schedule</a> · Last updated: '+esc(updated)+'</p>';
-  return (route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+searchBar+daySelect+dayChips+'<div id="event-results-body">'+renderEventCardsHtml(evs)+'</div>'+cite;
+  return (route?'<button type="button" class="back-route" id="back-route">← Back To Current Directions</button>':"")+searchBar+daySelect+dayChips+'<div id="event-results-body">'+renderEventCardsHtml(evs)+'</div>'+cite;
 }
 let liveUpdates=[];
 function browse(c,initial=false){
   if(!ready)return;
   category=c;closeResults();renderCategories();
-  const names={booth:"Exhibitors on "+shortNames[activeArea],event:"SHOT Show 2027 Events",hall:"Halls & floors",food:"Food & dining",restroom:"Restrooms",amenity:"Amenities & services",entrance:"Entrances & landmarks",plan:"My Plan",updates:"Live Updates"};
+  const names={booth:"Exhibitors On "+shortNames[activeArea],event:"SHOT Show 2027 Events",hall:"Halls & Floors",food:"Food & Dining",restroom:"Restrooms",amenity:"Amenities & Services",entrance:"Entrances & Landmarks",plan:"My Plan",updates:"Live Updates"};
   $("browse").hidden=false;$("directions").hidden=true;
   $("browse-title").textContent=names[c]||"Browse";
   if(c==="plan"){
@@ -604,7 +604,7 @@ function browse(c,initial=false){
     const items=Array.isArray(liveUpdates)?liveUpdates:[];
     let content;
     if(!items.length){
-      content='<div class="live-updates-empty"><p class="live-updates-label">Coming soon</p><p>Daily photos and notes from the SHOT Show floor, posted here during the show, Jan 19–22.</p></div>';
+      content='<div class="live-updates-empty"><p class="live-updates-label">Coming Soon</p><p>Daily photos and notes from the SHOT Show floor, posted here during the show, Jan 19–22.</p></div>';
     }else{
       content=items.map(u=>{
         const raw=String(u.photoUrl||"");
@@ -617,7 +617,7 @@ function browse(c,initial=false){
           (u.text?'<p>'+esc(u.text)+'</p>':'')+'</article>';
       }).join("");
     }
-    $("browse-list").innerHTML=(route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+
+    $("browse-list").innerHTML=(route?'<button type="button" class="back-route" id="back-route">← Back To Current Directions</button>':"")+
       '<div class="live-updates">'+content+'<p class="live-updates-follow"><a href="https://www.instagram.com/cyeleeopticsofficial/" target="_blank" rel="noopener noreferrer">Follow along on Instagram @cyeleeopticsofficial</a></p></div>';
     if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
     return;
@@ -641,8 +641,8 @@ function browse(c,initial=false){
   if(c==="food"||c==="restroom")note="The supplied floor plans mark only the Level 1 food court and restrooms precisely. Other facilities are best located using venue signs or by asking at an information booth.";
   
   $("browse-note").textContent=note;
-  $("browse-list").innerHTML=(route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+
-    list.map(p=>'<div class="browse-item"><button type="button" class="browse-go" data-go="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+'</span></button>'+(c==="booth"||c==="food"||c==="amenity"?'<button type="button" class="plan-add" data-plan-add="'+esc(p.id)+'">Add to plan</button>':"")+'<button type="button" class="browse-start" data-start="'+esc(p.id)+'" aria-label="Start at '+esc(p.name)+'">Start here</button></div>').join("");
+  $("browse-list").innerHTML=(route?'<button type="button" class="back-route" id="back-route">← Back To Current Directions</button>':"")+
+    list.map(p=>'<div class="browse-item"><button type="button" class="browse-go" data-go="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+'</span></button>'+(c==="booth"||c==="food"||c==="amenity"?'<button type="button" class="plan-add" data-plan-add="'+esc(p.id)+'">Add To Plan</button>':"")+'<button type="button" class="browse-start" data-start="'+esc(p.id)+'" aria-label="Start at '+esc(p.name)+'">Start Here</button></div>').join("");
   if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("categories").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b)browse(b.dataset.category);});
@@ -917,8 +917,8 @@ function tap(point){
  if(mode==="end"){setDestination(hit);return;}
  selected=hit;
  const box=$("selected");
- box.innerHTML='<button type="button" class="selected-close" aria-label="Close selected location">×</button><strong>'+esc(hit.name)+'</strong><span>'+esc(subtitle(hit))+'</span><div><button type="button" id="select-start">I’m here</button><button type="button" id="select-end" class="primary">Directions here</button></div>'+boothCalendarHtml(hit)+
-   (hit.url?'<a href="'+esc(hit.url)+'" target="_blank" rel="noopener noreferrer">Exhibitor profile</a>':"");
+ box.innerHTML='<button type="button" class="selected-close" aria-label="Close selected location">×</button><strong>'+esc(hit.name)+'</strong><span>'+esc(subtitle(hit))+'</span><div><button type="button" id="select-start">I’m Here</button><button type="button" id="select-end" class="primary">Directions Here</button></div>'+boothCalendarHtml(hit)+
+   (hit.url?'<a href="'+esc(hit.url)+'" target="_blank" rel="noopener noreferrer">Exhibitor Profile</a>':"");
  box.hidden=false;
  box.querySelector(".selected-close").onclick=()=>{selected=null;box.hidden=true;draw();};
  if(window.shotMapPlan)window.shotMapPlan.decorateSelected(box,hit);
@@ -1021,7 +1021,7 @@ $("locate").onclick=()=>{
    const other=det.areaId===1?caePlace:venPlace;
    const primaryName=det.areaId===1?"the Venetian Expo":"Caesars Forum";
    const otherName=det.areaId===1?"Caesars Forum":"Venetian Expo";
-   box.innerHTML='<p>Your location '+(det.inside?"is inside ":"suggests you are near ")+primaryName+' (accuracy about '+accFt+' ft). GPS cannot reliably identify your indoor floor or aisle.</p><div class="geo-actions"><button type="button" id="use-hint">Start at '+esc(primary.name)+'</button><button type="button" id="use-other" class="secondary">Switch to '+otherName+'</button></div>';
+   box.innerHTML='<p>Your location '+(det.inside?"is inside ":"suggests you are near ")+primaryName+' (accuracy about '+accFt+' ft). GPS cannot reliably identify your indoor floor or aisle.</p><div class="geo-actions"><button type="button" id="use-hint">Start At '+esc(primary.name)+'</button><button type="button" id="use-other" class="secondary">Switch To '+otherName+'</button></div>';
    $("use-hint").onclick=()=>{box.hidden=true;setStart(primary);};
    $("use-other").onclick=()=>{box.hidden=true;setStart(other);};
  },err=>{
@@ -1072,9 +1072,9 @@ function renderPartnerDeals(){
    const booth=(d.booths||[]).find(b=>boothPlaces.has(String(b).toUpperCase()));
    const codes=(d.codes||[]).map(c=>'<div class="popup-code-row"><p>'+esc(c.offer||"")+'</p><div class="popup-code-line"><span class="popup-code">'+esc(c.code)+'</span><button type="button" class="popup-copy" data-copy="'+esc(c.code)+'" aria-label="Copy code '+esc(c.code)+' for '+esc(d.brand)+'">Copy</button></div></div>').join("");
    return '<article class="popup-deal"><h3>'+esc(d.brand)+'</h3>'+codes+(d.offer?'<p>'+esc(d.offer)+'</p>':"")+'<div class="popup-deal-links">'+
-   (/^https:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer" aria-label="View deal from '+esc(d.brand)+'">View deal</a>':"")+
-   (/^https:\/\//.test(d.secondaryUrl||"")?'<a href="'+esc(d.secondaryUrl)+'" target="_blank" rel="noopener noreferrer">More offers</a>':"")+
-   (booth?'<button type="button" class="popup-link" data-deal="'+esc(booth)+'">Directions to booth '+esc(booth)+'</button>':"")+
+   (/^https:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer" aria-label="View deal from '+esc(d.brand)+'">View Deal</a>':"")+
+   (/^https:\/\//.test(d.secondaryUrl||"")?'<a href="'+esc(d.secondaryUrl)+'" target="_blank" rel="noopener noreferrer">More Offers</a>':"")+
+   (booth?'<button type="button" class="popup-link" data-deal="'+esc(booth)+'">Directions To Booth '+esc(booth)+'</button>':"")+
    '</div></article>';
  }).join(""):"<p>No partner deals are available.</p>";
 }
@@ -1112,7 +1112,7 @@ async function copyPartnerCode(code,button){
    try{ok=document.execCommand("copy");}catch(e){}
    area.remove();button.focus({preventScroll:true});
  }
- button.textContent=ok?"Copied":"Copy failed";
+ button.textContent=ok?"Copied":"Copy Failed";
  const status=$("copy-status");
  if(status)status.textContent=ok?"Copied "+code:"Could not copy "+code+". Select the code to copy it.";
  clearTimeout(button._copyTimer);
@@ -1165,7 +1165,7 @@ if(photosButton){
  photosButton.hidden=!SHOW_FLOOR_PHOTOS;
  if(SHOW_FLOOR_PHOTOS){
 $("photos-open").onclick=()=>{
- dialog("Floor photos",feed.map(p=>'<figure><img class="feed-photo" src="'+esc(/^https?:\/\/|^[a-z0-9_./-]+$/i.test(assets[p.photoUrl]||"")?assets[p.photoUrl]:"") +'" alt="'+esc(p.caption||"Floor photo")+'"><figcaption>'+esc(p.caption)+" · "+esc(p.displayName)+'</figcaption></figure>').join("")||"<p>No floor photos are available.</p>");
+ dialog("Floor Photos",feed.map(p=>'<figure><img class="feed-photo" src="'+esc(/^https?:\/\/|^[a-z0-9_./-]+$/i.test(assets[p.photoUrl]||"")?assets[p.photoUrl]:"") +'" alt="'+esc(p.caption||"Floor photo")+'"><figcaption>'+esc(p.caption)+" · "+esc(p.displayName)+'</figcaption></figure>').join("")||"<p>No floor photos are available.</p>");
 };
  }
 }
@@ -1365,7 +1365,7 @@ async function init(){
  }catch(err){
    console.error(err);
    const st=$("status");st.textContent="The floor plan could not be loaded. ";
-   const retry=document.createElement("button");retry.type="button";retry.id="retry";retry.className="text-button";retry.textContent="Try again";
+   const retry=document.createElement("button");retry.type="button";retry.id="retry";retry.className="text-button";retry.textContent="Try Again";
    retry.onclick=()=>location.reload();st.appendChild(retry);
  }
 }

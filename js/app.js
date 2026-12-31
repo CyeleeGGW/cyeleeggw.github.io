@@ -1150,6 +1150,13 @@ $("dialog-content").addEventListener("click",e=>{
 $("dialog-close").onclick=()=>$("info-dialog").close();
 $("info-dialog").addEventListener("click",e=>{if(e.target===$("info-dialog"))$("info-dialog").close();});
 
+const mapData=new Map();
+const mapDataText=new Map();
+const mapDataRefresh=new Map();
+const changedMapData=new Set();
+let mapDataTimer=null;
+function rememberMapData(key,value){mapData.set(key,value);mapDataText.set(key,JSON.stringify(value));}
+
 async function load(key){
  const url=new URL(assets[key],document.baseURI).href;
  const readCache=async()=>{
@@ -1165,30 +1172,119 @@ async function load(key){
    return null;
  };
  const sameOrigin=new URL(url).origin===location.origin;
- if(sameOrigin&&!navigator.onLine){
-   const cached=await readCache();
-   if(cached)return cached.value;
- }
- const network=(async()=>{
+ if(!sameOrigin){
    const r=await fetch(assets[key]);
    if(!r.ok)throw new Error("Unable to load "+key+" ("+r.status+")");
    return r.json();
- })();
+ }
+ const cached=await readCache();
+ if(cached){
+   rememberMapData(key,cached.value);
+   setTimeout(()=>refreshMapData(key),0);
+   return cached.value;
+ }
  try{
-   if(!sameOrigin)return await network;
-   let timer;
-   const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve({timedOut:true}),4000);});
-   const result=await Promise.race([network.then(value=>({value})),timeout]);
-   clearTimeout(timer);
-   if(!result.timedOut)return result.value;
-   const cached=await readCache();
-   return cached?cached.value:await network;
+   const r=await fetch(url,refreshOptions());
+   if(!r.ok)throw new Error("Unable to load "+key+" ("+r.status+")");
+   const value=await r.json();
+   rememberMapData(key,value);
+   return value;
  }catch(err){
-   const cached=await readCache();
-   if(cached)return cached.value;
+   const fallback=await readCache();
+   if(fallback){rememberMapData(key,fallback.value);return fallback.value;}
    throw err;
  }
 }
+function refreshOptions(signal){
+ const controlled=!!navigator.serviceWorker?.controller;
+ return {cache:"no-cache",...(signal?{signal}:{}),...(controlled?{headers:{"X-Shot-Map-Refresh":"1"}}:{})};
+}
+function refreshMapData(key){
+ if(mapDataRefresh.has(key))return mapDataRefresh.get(key);
+ if(!navigator.onLine)return Promise.resolve();
+ const task=(async()=>{
+   const controller=new AbortController();
+   const timeout=setTimeout(()=>controller.abort(),15000);
+   try{
+     const url=new URL(assets[key],document.baseURI).href;
+     const r=await fetch(url,refreshOptions(controller.signal));
+     if(!r.ok)return;
+     const value=await r.json();
+     if(key==="data/floorplan.json"&&!Array.isArray(value?.areas))return;
+     if(key==="data/exhibitors.json"&&!Array.isArray(value?.exhibitors))return;
+     if(!navigator.serviceWorker?.controller&&"caches" in window){
+       const names=(await caches.keys()).filter(n=>n.startsWith("cyelee-ggw-shot-map-"));
+       names.sort((a,b)=>(parseInt(b.split("v").pop(),10)||0)-(parseInt(a.split("v").pop(),10)||0));
+       if(names.length)await (await caches.open(names[0])).put(url,new Response(JSON.stringify(value),{headers:{"Content-Type":"application/json"}}));
+     }
+     if(JSON.stringify(value)!==mapDataText.get(key)){
+       rememberMapData(key,value);
+       changedMapData.add(key);
+       clearTimeout(mapDataTimer);
+       mapDataTimer=setTimeout(applyMapDataChanges,50);
+     }
+   }catch(_){
+     // Saved data remains available when a background refresh fails.
+   }finally{
+     clearTimeout(timeout);
+     mapDataRefresh.delete(key);
+   }
+ })();
+ mapDataRefresh.set(key,task);
+ return task;
+}
+function applyMapDataChanges(){
+ if(!ready){mapDataTimer=setTimeout(applyMapDataChanges,200);return;}
+ try{
+   const changed=new Set(changedMapData);changedMapData.clear();
+   let rebuilt=false;
+   if(changed.has("data/floorplan.json")||changed.has("data/exhibitors.json")){
+     const before={areas:new Map(areas),places:new Map(places),booths:new Map(boothPlaces),all:allPlaces};
+     const originals=[start,destination,selected];
+     try{
+       areas.clear();places.clear();boothPlaces.clear();allPlaces=[];
+       initialize(JSON.parse(mapDataText.get("data/floorplan.json")),JSON.parse(mapDataText.get("data/exhibitors.json")));
+       rebuilt=true;
+     }catch(_){
+       areas.clear();places.clear();boothPlaces.clear();
+       before.areas.forEach((v,k)=>areas.set(k,v));
+       before.places.forEach((v,k)=>places.set(k,v));
+       before.booths.forEach((v,k)=>beforePlacesFallback(k,v));
+       allPlaces=before.all;
+     }
+     if(rebuilt){
+       const remap=p=>p?(places.get(p.id)||(p.category==="custom"?p:null)):null;
+       const startText=$("start").value,endText=$("destination").value;
+       const oldView={...view},oldArea=activeArea,showingBrowse=!$("browse").hidden;
+       [start,destination,selected]=originals.map(remap);
+       if(originals[2]&&!selected){$("selected").hidden=true;$("selected").innerHTML="";}
+       calculate(false);
+       $("start").value=startText;$("destination").value=endText;
+       if(showingBrowse){$("browse").hidden=false;$("directions").hidden=true;}
+       activeArea=areas.has(oldArea)?oldArea:areas.keys().next().value;
+       view=oldView;syncFloors();draw();
+     }
+   }
+   if(changed.has("data/deals.json")){deals=mapData.get("data/deals.json")?.deals||[];renderPartnerDeals();}
+   if(changed.has("data/feed.json"))feed=mapData.get("data/feed.json")?.posts||[];
+   if(changed.has("data/events.json"))eventsSchedule=mapData.get("data/events.json");
+   if(changed.has("data/updates.json")){
+     const data=mapData.get("data/updates.json");
+     liveUpdates=Array.isArray(data)?data:(Array.isArray(data?.updates)?data.updates.filter(u=>u&&typeof u==="object"):[]);
+   }
+   if(category&&!$("browse").hidden&&(rebuilt||(changed.has("data/events.json")&&category==="event")||(changed.has("data/updates.json")&&category==="updates"))){
+     const scroll=$("categories").scrollLeft;
+     browse(category,true);
+     $("categories").scrollLeft=scroll;
+   }
+   window.dispatchEvent(new CustomEvent("shotmap:data-updated",{detail:[...changed]}));
+ }catch(err){console.warn("Could not apply refreshed map data",err);}
+}
+function beforePlacesFallback(k,v){boothPlaces.set(k,v);}
+window.addEventListener("shotmap:refresh-data",()=>{
+ for(const key of mapData.keys())refreshMapData(key);
+});
+
 function applyUrlParams(){
   const params=new URLSearchParams(location.search);
   const hereParam=params.get("here");

@@ -1,7 +1,7 @@
 /* Cyelee & GGW SHOT Show Map - offline service worker.
    Precaches shell, scripts, styles, fonts, icons, and all show data so the map works offline across reloads.
    Bump CACHE_VERSION whenever files change. */
-const CACHE_VERSION = "v14";
+const CACHE_VERSION = "v15";
 importScripts("./js/features.js");
 const SHOW_FLOOR_PHOTOS = self.SHOW_FLOOR_PHOTOS === true;
 const CACHE = "cyelee-ggw-shot-map-" + CACHE_VERSION;
@@ -15,6 +15,7 @@ const PRECACHE = [
   "./js/calendar.js",
   "./js/routing.js",
   "./js/pwa.js",
+  "./js/updates.js",
   "./js/native.js",
   "./js/signup.js",
   "./css/signup.css",
@@ -59,7 +60,8 @@ async function save(cache,url,force) {
   if(!force && await valid(cache,url))return true;
   for(let attempt=0;attempt<3;attempt++){
     try{
-      const res=await fetch(new Request(url,{cache:"reload"}));
+      const isData=url.startsWith(new URL("./data/",SCOPE).pathname);
+      const res=await fetch(new Request(url,{cache:isData?"no-cache":"reload"}));
       if(res && res.ok && res.type!=="opaque"){
         await cache.put(url,await cleanResponse(res));
         return true;
@@ -153,6 +155,32 @@ self.addEventListener("fetch",event=>{
   if(url.origin!==self.location.origin)return;
   if(!SHOW_FLOOR_PHOTOS && (url.pathname.startsWith(new URL("./feed/",SCOPE).pathname) || url.pathname===new URL("./data/feed.json",SCOPE).pathname)){
     event.respondWith(fetch(req));
+    return;
+  }
+
+  if(url.pathname===new URL("./version.json",SCOPE).pathname || url.pathname===new URL("./sw.js",SCOPE).pathname){
+    event.respondWith(fetch(new Request(url.href,{cache:"no-cache"})).catch(()=>new Response("",{status:504})));
+    return;
+  }
+  if(url.pathname.startsWith(new URL("./data/",SCOPE).pathname)&&url.pathname.endsWith(".json")){
+    const key=new URL(url.href);key.search="";
+    const refresh=async()=>{
+      try{
+        const net=await fetch(new Request(key.href,{cache:"no-cache"}));
+        if(!net.ok)return new Response("",{status:504});
+        const cleaned=await cleanResponse(net);
+        JSON.parse(await cleaned.clone().text());
+        await (await caches.open(CACHE)).put(key.href,cleaned.clone());
+        return cleaned;
+      }catch(_){return new Response("",{status:504});}
+    };
+    if(req.headers.get("X-Shot-Map-Refresh")==="1"){
+      event.respondWith(refresh());
+      return;
+    }
+    const cachedPromise=findCached(req).catch(()=>null);
+    event.waitUntil(cachedPromise.then(cached=>{if(cached)return refresh();}).catch(()=>{}));
+    event.respondWith(cachedPromise.then(cached=>cached||refresh()));
     return;
   }
 

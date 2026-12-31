@@ -38,7 +38,7 @@ This is a static site with relative asset paths, which can be served at the root
 
 ### Updating the map data
 
-Edit the files in `data/` (and `feed/`), then bump `CACHE_VERSION` in `sw.js` so returning visitors get the new files. If you add or remove files, update the `PRECACHE` list in `sw.js` too (it must list every file in the site).
+Edit the files in `data/` (and `feed/`), then bump `CACHE_VERSION` in `sw.js`, and set the same version in `version.json` and the `app-version` meta tag in `index.html`, so returning visitors get the new files. If you add or remove files, update the `PRECACHE` list in `sw.js` too (it must list every file in the site).
 
 ## Files
 

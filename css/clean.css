@@ -322,3 +322,5 @@ html body.map-clean .live-updates .live-updates-follow a{font-size:13px!importan
 html body.map-clean .live-update-item{padding:0 0 16px!important;margin:0 0 16px!important;border-bottom:1px solid #26262a!important}
 html body.map-clean .live-update-item img{display:block!important;width:100%!important;height:auto!important;margin:8px 0!important;border-radius:4px!important}
 html body.map-clean .live-updates .live-update-date{color:#a1a1a6!important;font-size:13px!important;margin-bottom:4px!important}
+
+html body.map-clean #map-update-bar{position:fixed!important;z-index:2147483647!important;left:50%!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100% - 32px)!important;min-height:44px!important;margin:0!important;padding:10px 16px!important;border:1px solid #a1a1a6!important;border-radius:4px!important;background:#151517!important;color:#f2f2f2!important;font-size:14px!important;cursor:pointer!important}

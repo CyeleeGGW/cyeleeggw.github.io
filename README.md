@@ -2,7 +2,7 @@
 
 A free, installable, offline map of **SHOT Show 2027** (Venetian Expo and Caesars Forum, Las Vegas, January 19–22, 2027), brought to you by **Cyelee Optics × Gulf Group Weapons**.
 
-**Live:** https://e-beep-26.github.io/shot-show-map/
+**Hosting:** The live address is shown under **Environments → github-pages** in this repository, or in **Settings → Pages**.
 
 - Search more than 2,700 exhibitors and booths.
 - Set where you are standing by searching, tapping the map, or choosing "I'm here".
@@ -12,7 +12,7 @@ A free, installable, offline map of **SHOT Show 2027** (Venetian Expo and Caesar
 
 ## Install on your phone
 
-Open https://e-beep-26.github.io/shot-show-map/ once while you have a connection, and wait for the map to load. Then:
+Open the hosted map once while you have a connection, and wait for the map to load. Then:
 
 **iPhone / iPad (Safari)**
 1. Tap the **Share** button (the square with an arrow).
@@ -30,7 +30,7 @@ After installing, open it once more while online so everything is saved. After t
 
 ## Hosting (GitHub Pages)
 
-This is a static site with relative asset paths, served under /shot-show-map/ on GitHub Pages.
+This is a static site with relative asset paths, which can be served at the root of a domain or under any subpath on GitHub Pages. The map, sharing links, and calendar links use the address where the app is currently hosted, so moving it to another repository or domain does not require code changes.
 
 - No custom domain is configured; do not add a CNAME file.
 - .nojekyll tells GitHub Pages to serve the files as they are.

@@ -2,7 +2,7 @@
    Builds .ics files and Google Calendar links entirely in the browser.
    No sign-in, no network calls, nothing stored. Show times are America/Los_Angeles. */
 
-export const MAP_PAGE = "https://www.cyeleeoptics.com/pages/cyelee-ggw-map";
+export const MAP_PAGE = new URL("../", import.meta.url).href;
 
 /* Exhibit hall hours from the official schedule (events.json hoursOverview). January is PST (UTC-8). */
 export const SHOW_HOURS = [

@@ -8,7 +8,7 @@ const assets = (() => {
   if (el && el.textContent) { try { return JSON.parse(el.textContent); } catch {} }
   return window.CYELEE_GGW_ASSETS || {};
 })();
-const PAGE = "https://www.cyeleeoptics.com/pages/cyelee-ggw-map";
+const PAGE = new URL("../", import.meta.url).href;
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const areas = new Map();
 const places = new Map();

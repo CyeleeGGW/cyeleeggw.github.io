@@ -52,7 +52,7 @@
     P.Share.share({
       title: "Cyelee & GGW Interactive SHOT Show Map",
       text: "Find any booth at SHOT Show 2027 with the free Cyelee & GGW interactive map.",
-      url: new URL("./", location.href.split(/[?#]/)[0]).href + dest,
+      url: "https://www.cyeleeoptics.com/cyeleeggwmap" + dest,
       dialogTitle: "Share the SHOT Show map"
     }).catch(function () {});
   }, true);

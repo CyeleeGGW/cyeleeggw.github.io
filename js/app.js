@@ -1036,7 +1036,7 @@ function toast(text){
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000);
 }
 function buildShareUrl(){
-  const base=PAGE;
+  const base="https://www.cyeleeoptics.com/cyeleeggwmap";
   if(start&&destination){
     const fromVal=encodePlace(start), toVal=encodePlace(destination);
     if(fromVal&&toVal)return base+"?from="+encodeURIComponent(fromVal)+"&to="+encodeURIComponent(toVal);
@@ -1386,7 +1386,7 @@ function setupPlan(){
     planRoute:(a,b)=>planRoute(areas,a,b),
     feetText,
     toast,
-    pageUrl:()=>location.origin+location.pathname,
+    pageUrl:()=>"https://www.cyeleeoptics.com/cyeleeggwmap",
     showRoute:(a,b)=>{start=a;destination=b;calculate();$("browse").hidden=false;$("directions").hidden=true;}
   });
   window.shotMapPlan=shotMapPlan;

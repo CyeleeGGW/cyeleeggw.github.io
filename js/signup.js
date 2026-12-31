@@ -219,7 +219,7 @@ async function sendShotAppLink(email, pageName) {
     token: "VJVWw5",
     event: "SHOT Map App Link Requested",
     customer_properties: { $email: email },
-    properties: { source: "SHOT Show 2027 Map", signup_page: pageName, app_url: "https://cyeleeggw.github.io/?signed=1" }
+    properties: { source: "SHOT Show 2027 Map", signup_page: pageName, app_url: "https://www.cyeleeoptics.com/cyeleeggwmap?signed=1" }
   };
   var data = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
   var lastError;
@@ -244,7 +244,7 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
   else {
     var img = document.createElement("img");
     img.src = qrSrc;
-    img.alt = "QR code for https://cyeleeggw.github.io/";
+    img.alt = "QR code for https://www.cyeleeoptics.com/cyeleeggwmap";
     img.width = 180; img.height = 180;
     qr.appendChild(img);
   }
@@ -291,7 +291,7 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
     if (!SHOT_APP_EMAIL_FLOW_ACTIVE) {
       var mail = document.createElement("a");
       mail.href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Your Cyelee SHOT Show map") +
-        "&body=" + encodeURIComponent("Open the SHOT Show map: https://cyeleeggw.github.io/?signed=1\n\niPhone: Tap the menu icon at the left of Safari's address bar (bottom of the screen), then Share, then Add to Home Screen (tap View More if needed), then Add. On older iPhones, tap the Share icon at the bottom.\nAndroid: In Chrome, tap Install app.");
+        "&body=" + encodeURIComponent("Open the SHOT Show map: https://www.cyeleeoptics.com/cyeleeggwmap?signed=1\n\niPhone: Tap the menu icon at the left of Safari's address bar (bottom of the screen), then Share, then Add to Home Screen (tap View More if needed), then Add. On older iPhones, tap the Share icon at the bottom.\nAndroid: In Chrome, tap Install app.");
       mail.textContent = "Open your mail app to email the link";
       status.appendChild(mail);
       rememberShotAppEmail(email);
@@ -308,7 +308,7 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
       status.textContent = "We couldn't send the email. ";
       var a = document.createElement("a");
       a.href = "mailto:" + encodeURIComponent(email) + "?subject=" + encodeURIComponent("Your Cyelee SHOT Show map") +
-        "&body=" + encodeURIComponent("Open the SHOT Show map: https://cyeleeggw.github.io/?signed=1\n\niPhone: In Safari, tap the menu icon at the left of the address bar (bottom of the screen), then Share, then Add to Home Screen.\nAndroid: In Chrome, tap Install app.");
+        "&body=" + encodeURIComponent("Open the SHOT Show map: https://www.cyeleeoptics.com/cyeleeggwmap?signed=1\n\niPhone: In Safari, tap the menu icon at the left of the address bar (bottom of the screen), then Share, then Add to Home Screen.\nAndroid: In Chrome, tap Install app.");
       a.textContent = "Email the link using your mail app";
       status.appendChild(a);
     } finally {
@@ -366,11 +366,12 @@ function renderShotPhonePanel(container, qrSrc, pageName) {
     }
     body.innerHTML = html;
     var phonePanel = $("desktop-phone-panel");
-    if (phonePanel) renderShotPhonePanel(phonePanel, "icons/app-phone-qr.svg", "cyeleeggw.github.io");
+    if (phonePanel) renderShotPhonePanel(phonePanel, "icons/app-phone-qr.svg", "www.cyeleeoptics.com/cyeleeggwmap");
     var copy = $("copy-map-link");
     if (copy) copy.onclick = async function () {
-      try { await navigator.clipboard.writeText(location.href); copy.textContent = "Link copied"; }
-      catch (e) { copy.textContent = location.href; }
+      var sharedLink = "https://www.cyeleeoptics.com/cyeleeggwmap" + location.search + location.hash;
+      try { await navigator.clipboard.writeText(sharedLink); copy.textContent = "Link copied"; }
+      catch (e) { copy.textContent = sharedLink; }
     };
     var inst = $("android-install");
     if (inst) inst.onclick = async function () {

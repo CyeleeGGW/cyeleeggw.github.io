@@ -12,7 +12,14 @@
   function $(id) { return document.getElementById(id); }
   function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
-  function signedUp() { return storeGet(SIGNUP_KEY) === "1"; }
+  var transferredSignup = false;
+  try {
+    if (new URLSearchParams(location.search).get("signed") === "1") {
+      transferredSignup = true;
+      storeSet(SIGNUP_KEY, "1");
+    }
+  } catch (e) {}
+  function signedUp() { return transferredSignup || isStandalone() || storeGet(SIGNUP_KEY) === "1"; }
 
   function isStandalone() {
     return (window.matchMedia && (window.matchMedia("(display-mode: standalone)").matches || window.matchMedia("(display-mode: fullscreen)").matches || window.matchMedia("(display-mode: minimal-ui)").matches)) || window.navigator.standalone === true;
@@ -207,13 +214,14 @@
     } else if (isIOS()) {
       var pad = isIPad();
       html = '<ol class="install-steps">' +
-        '<li><span class="step-num">1</span><span>Tap the Share button ' + shareIcon() + '</span></li>' +
-        '<li><span class="step-num">2</span><span>Scroll and tap <strong>Add to Home Screen</strong></span></li>' +
-        '<li><span class="step-num">3</span><span>Tap <strong>Add</strong></span></li>' +
+        '<li><span class="step-num">1</span><span>' + (pad ? 'Tap the <strong>Share</strong> icon ' + shareIcon() + ' in Safari\'s toolbar at the top.' : 'In Safari, tap the <strong>•••</strong> button next to the address bar, then <strong>Share</strong>. If you see the Share icon ' + shareIcon() + ', tap that instead.') + '</span></li>' +
+        '<li><span class="step-num">2</span><span>Scroll and tap <strong>Add to Home Screen</strong>. If you don\'t see it, tap <strong>View More</strong> or <strong>Edit Actions</strong>.</span></li>' +
+        '<li><span class="step-num">3</span><span>Tap <strong>Add</strong>. Leave <strong>Open as Web App</strong> on if it is shown.</span></li>' +
         '</ol><p class="offline-line">Works without signal on the show floor</p>';
       arrow.hidden = false;
       arrow.classList.add(pad ? "ipad" : "phone");
       arrow.innerHTML = pad ? '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M9 7h8v8"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M6 14l6 6 6-6"/></svg>';
+      arrow.innerHTML += '<span class="install-arrow-label">Safari controls</span>';
       arrow.setAttribute("aria-hidden", "true");
     } else if (isAndroid()) {
       if (deferredPrompt) {
@@ -259,6 +267,11 @@
       if (note) { note.hidden = false; note.textContent = "Installed ✓ Works offline"; }
     } else {
       btn.hidden = false;
+      if (isIOS()) {
+        btn.textContent = "Save offline";
+        var title = $("install-sheet-title");
+        if (title) title.textContent = "Save offline";
+      }
       if (note) note.hidden = true;
     }
   }
@@ -271,8 +284,19 @@
     if (first) first.focus();
   }
 
+  function carrySignupInUrl() {
+    try {
+      var url = new URL(location.href);
+      if (url.searchParams.get("signed") !== "1") {
+        url.searchParams.set("signed", "1");
+        history.replaceState(history.state, "", url.href);
+      }
+    } catch (e) {}
+  }
+
   function finishSignup() {
     storeSet(SIGNUP_KEY, "1");
+    carrySignupInUrl();
     var dlg = $("signup-dialog");
     if (dlg && dlg.open) dlg.close();
     openInstallSheet();
@@ -349,6 +373,7 @@
 
     syncInstallButton();
     if (!signedUp()) showSignup();
+    else if (!isStandalone()) carrySignupInUrl();
     flushQueue();
   }
 

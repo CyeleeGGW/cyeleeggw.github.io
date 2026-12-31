@@ -588,7 +588,7 @@ function browse(c,initial=false){
   $("browse").hidden=false;$("directions").hidden=true;
   $("browse-title").textContent=names[c]||"Browse";
   if(c==="event"){
-    $("browse-note").textContent="Official SHOT Show 2027 schedule grouped by day. Events with mapped floor locations include walking directions.";
+    $("browse-note").textContent="";
     $("browse-list").innerHTML=renderEventsSchedule();
     if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
     return;
@@ -602,9 +602,9 @@ function browse(c,initial=false){
   }else{
     list=list.sort((a,b)=>(a.areaId===activeArea?0:1)-(b.areaId===activeArea?0:1)||a.name.localeCompare(b.name));
   }
-  let note=c==="booth"?"Showing booths on "+shortNames[activeArea]+". Use the destination search to find any exhibitor.":"Select a destination to draw a route.";
+  let note="";
   if(c==="food"||c==="restroom")note="The supplied floor plans mark only the Level 1 food court and restrooms precisely. Other facilities are best located using venue signs or by asking at an information booth.";
-  if(route)note+=' You can return to your current route below.';
+  
   $("browse-note").textContent=note;
   $("browse-list").innerHTML=(route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+
     list.map(p=>'<div class="browse-item"><button type="button" class="browse-go" data-go="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+'</span></button><button type="button" class="browse-start" data-start="'+esc(p.id)+'" aria-label="Start at '+esc(p.name)+'">Start here</button></div>').join("");
@@ -691,11 +691,11 @@ function draw(){
 function renderMap(){
  const dpr=window.devicePixelRatio||1,w=map.clientWidth,h=map.clientHeight;
  ctx.setTransform(dpr,0,0,dpr,0,0);
- ctx.fillStyle="#101216";ctx.fillRect(0,0,w,h);
+ ctx.fillStyle="#0b0b0c";ctx.fillRect(0,0,w,h);
  const a=areas.get(activeArea);if(!a)return;
  ctx.save();ctx.translate(view.x,view.y);ctx.scale(view.scale,view.scale);
  ctx.lineWidth=1/view.scale;
- ctx.strokeStyle="#1a1d23";
+ ctx.strokeStyle="#1c1c1f";
  ctx.beginPath();
  for(let x=0;x<=a.width;x+=120){ctx.moveTo(x,0);ctx.lineTo(x,a.height);}
  for(let y=0;y<=a.height;y+=120){ctx.moveTo(0,y);ctx.lineTo(a.width,y);}
@@ -704,11 +704,11 @@ function renderMap(){
    const p=b.place;
    const sx=b.x*view.scale+view.x,sy=b.y*view.scale+view.y;
    if(sx>w||sy>h||sx+b.w*view.scale<0||sy+b.h*view.scale<0)continue;
-   let fill="#1c2128",stroke="#3a414c";
-   if(p.category==="event"||p.category==="amenity"){fill="#292536";stroke="#655b80";}
-   else if(!b.name||/^(reserved|available)$/i.test(b.name)){fill="#14161a";stroke="#2c313a";}
-   if(b.booth==="41935"){fill="#c8a24a";stroke="#e4c878";}
-   if(selected===p){fill="#e0ba63";stroke="#f5f5f2";}
+   let fill="#202023",stroke="#3a3a40";
+   if(p.category==="event"||p.category==="amenity"){fill="#202023";stroke="#55555c";}
+   else if(!b.name||/^(reserved|available)$/i.test(b.name)){fill="#151517";stroke="#26262a";}
+   if(b.booth==="41935"){fill="#c8a24a";stroke="#c8a24a";}
+   if(selected===p){fill="#1a75cf";stroke="#f2f2f2";}
    ctx.fillStyle=fill;ctx.strokeStyle=stroke;
    ctx.fillRect(b.x,b.y,b.w,b.h);ctx.strokeRect(b.x,b.y,b.w,b.h);
  }
@@ -716,7 +716,7 @@ function renderMap(){
    for(const s of route.segments){
      if(s.areaId!==activeArea||!s.points.length)continue;
      ctx.lineCap="round";ctx.lineJoin="round";
-     for(const [color,width] of [["#0b0c0e",9],["#3496ed",5]]){
+     for(const [color,width] of [["#0b0b0c",9],["#1a75cf",5]]){
        ctx.strokeStyle=color;ctx.lineWidth=width/view.scale;ctx.beginPath();
        s.points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));
        ctx.stroke();
@@ -726,7 +726,7 @@ function renderMap(){
        if(distance(p,q)*view.scale<45)continue;
        const mx=(p.x+q.x)/2,my=(p.y+q.y)/2;
        ctx.save();ctx.translate(mx,my);ctx.rotate(Math.atan2(q.y-p.y,q.x-p.x));ctx.scale(1/view.scale,1/view.scale);
-       ctx.strokeStyle="#0b0c0e";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-3,-3);ctx.lineTo(1,0);ctx.lineTo(-3,3);ctx.stroke();ctx.restore();
+       ctx.strokeStyle="#0b0b0c";ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(-3,-3);ctx.lineTo(1,0);ctx.lineTo(-3,3);ctx.stroke();ctx.restore();
      }
    }
  }
@@ -748,26 +748,26 @@ function renderMap(){
    const x=p.x*view.scale+view.x,y=p.y*view.scale+view.y;
    ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
    ctx.lineWidth=3;ctx.strokeStyle="#fff";ctx.stroke();
-   ctx.fillStyle=color==="#8db7ff"?"#0b0c0e":"#fff";ctx.font="700 12px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(letter,x,y+.5);
+   ctx.fillStyle=color==="#8db7ff"?"#0b0b0c":"#fff";ctx.font="700 12px Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(letter,x,y+.5);
  }
  const special=allPlaces.filter(p=>p.areaId===activeArea&&!["booth","hall","custom"].includes(p.category));
  for(const p of special){
    if(p.id==="restroom"||p.id==="linq")continue;
    const x=p.x*view.scale+view.x,y=p.y*view.scale+view.y;
-   ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=p.category==="food"?"#c8a24a":p.category==="event"?"#a99bd6":"#b7b3a8";ctx.fill();
+   ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fillStyle=p.category==="food"?"#a1a1a6":p.category==="event"?"#a1a1a6":"#a1a1a6";ctx.fill();
  }
  for(const b of a.booths){
    const p=b.place,x=(p.x*view.scale+view.x),y=(p.y*view.scale+view.y);
    const bw=b.w*view.scale,bh=b.h*view.scale;
    if(b.booth==="41935"){
-     textBox("CYELEE 41935",x,y-14,"700 12px Arial","#0b0c0e","#c8a24a");
+     textBox("CYELEE 41935",x,y-14,"700 12px Arial","#0b0b0c","#c8a24a");
    }else if(bw>23&&bh>12&&b.booth){
-     textBox(b.booth,x,bh>28?y-7:y,"700 10px Arial",selected===p?"#0b0c0e":"#f5f5f2");
+     textBox(b.booth,x,bh>28?y-7:y,"700 10px Arial",selected===p?"#ffffff":"#f2f2f2");
      if(bh>28&&bw>40){
        let name=p.name;
        while(name.length>3&&ctx.measureText(name).width>bw-5)name=name.slice(0,-1);
        if(name!==p.name)name=name.slice(0,-1)+"…";
-       textBox(name,x,y+7,"700 10px Arial",selected===p?"#0b0c0e":"#f5f5f2");
+       textBox(name,x,y+7,"700 10px Arial",selected===p?"#ffffff":"#f2f2f2");
      }
    }
  }
@@ -777,16 +777,16 @@ function renderMap(){
    const x=p.x*view.scale+view.x,y=p.y*view.scale+view.y;
    if(x<0||y<0||x>w||y>h)continue;
    const name=p.name.length>32?p.name.slice(0,31)+"…":p.name;
-   textBox(name,Math.max(45,Math.min(w-45,x)),y-15,"600 11px Arial","#f5f5f2","rgba(11,12,14,.94)");
+   textBox(name,Math.max(45,Math.min(w-45,x)),y-15,"600 11px Arial","#f2f2f2","rgba(11,11,12,.94)");
  }
  for(const s of route?route.segments:[]){
    if(s.areaId!==activeArea)continue;
    const i=s.index;
    if(i>0&&s.points.length)marker(s.points[0],"#1a75cf","S");
-   if(s.transition&&s.points.length)marker(s.points[s.points.length-1],"#3a414c","→");
+   if(s.transition&&s.points.length)marker(s.points[s.points.length-1],"#3a3a40","→");
  }
  if(start&&start.areaId===activeArea)marker(start,"#1a75cf","S");
- if(destination&&destination.areaId===activeArea)marker(destination,"#8db7ff","D");
+ if(destination&&destination.areaId===activeArea)marker(destination,"#1a75cf","D");
 }
 
 $("floors").addEventListener("click",e=>{
@@ -1034,18 +1034,80 @@ function renderPartnerDeals(){
  const visibleDeals=deals.filter(d=>d.active!==false&&((d.codes&&d.codes.length)||String(d.offer||"").trim()));
  root.innerHTML=visibleDeals.length?visibleDeals.map(d=>{
    const booth=(d.booths||[]).find(b=>boothPlaces.has(String(b).toUpperCase()));
-   return '<article class="deal"><h3>'+esc(d.brand)+'</h3><p>'+(d.codes||[]).map(c=>'<strong>'+esc(c.code)+'</strong> — '+esc(c.offer)).join("<br>")+(d.offer?'<br>'+esc(d.offer):"")+'</p><div class="deal-actions">'+
-   (booth?'<button type="button" data-deal="'+esc(booth)+'">Directions to booth '+esc(booth)+'</button>':"")+
-   (/^https:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer">View deal</a>':"")+
+   const codes=(d.codes||[]).map(c=>'<div class="popup-code-row"><p>'+esc(c.offer||"")+'</p><div class="popup-code-line"><span class="popup-code">'+esc(c.code)+'</span><button type="button" class="popup-copy" data-copy="'+esc(c.code)+'" aria-label="Copy code '+esc(c.code)+' for '+esc(d.brand)+'">Copy</button></div></div>').join("");
+   return '<article class="popup-deal"><h3>'+esc(d.brand)+'</h3>'+codes+(d.offer?'<p>'+esc(d.offer)+'</p>':"")+'<div class="popup-deal-links">'+
+   (/^https:\/\//.test(d.url||"")?'<a href="'+esc(d.url)+'" target="_blank" rel="noopener noreferrer" aria-label="View deal from '+esc(d.brand)+'">View deal</a>':"")+
    (/^https:\/\//.test(d.secondaryUrl||"")?'<a href="'+esc(d.secondaryUrl)+'" target="_blank" rel="noopener noreferrer">More offers</a>':"")+
+   (booth?'<button type="button" class="popup-link" data-deal="'+esc(booth)+'">Directions to booth '+esc(booth)+'</button>':"")+
    '</div></article>';
  }).join(""):"<p>No partner deals are available.</p>";
 }
-const dealsSection=$("partner-deals");
-if(dealsSection)dealsSection.addEventListener("click",e=>{
- const b=e.target.closest("[data-deal]");
- if(b)setDestination(boothPlaces.get(b.dataset.deal.toUpperCase()));
+const mapPopupOpeners=new Map();
+function openMapPopup(id,opener){
+ const d=$(id);if(!d)return;
+ mapPopupOpeners.set(id,opener||document.activeElement);
+ if(!d.open)d.showModal();
+}
+document.querySelectorAll("dialog.map-popup").forEach(d=>{
+ let downOutside=false;
+ const outside=e=>{
+   if(e.target!==d)return false;
+   const r=d.getBoundingClientRect();
+   return e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom;
+ };
+ d.addEventListener("pointerdown",e=>{downOutside=outside(e);});
+ d.addEventListener("click",e=>{if(downOutside&&outside(e))d.close();downOutside=false;});
+ d.querySelectorAll("[data-close-popup]").forEach(b=>b.addEventListener("click",()=>d.close()));
+ d.addEventListener("close",()=>{const o=mapPopupOpeners.get(d.id);if(o&&o.focus)o.focus({preventScroll:true});});
 });
+if($("shopify-deals-open"))$("shopify-deals-open").addEventListener("click",e=>openMapPopup("shopify-deals-dialog",e.currentTarget));
+
+async function copyPartnerCode(code,button){
+ let ok=false;
+ try{
+   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(code);ok=true;}
+ }catch(e){}
+ if(!ok){
+   const area=document.createElement("textarea");
+   area.value=code;area.setAttribute("readonly","");
+   area.style.position="fixed";area.style.opacity="0";
+   (button.closest("dialog")||document.body).appendChild(area);
+   area.select();
+   try{ok=document.execCommand("copy");}catch(e){}
+   area.remove();button.focus({preventScroll:true});
+ }
+ button.textContent=ok?"Copied":"Copy failed";
+ const status=$("copy-status");
+ if(status)status.textContent=ok?"Copied "+code:"Could not copy "+code+". Select the code to copy it.";
+ clearTimeout(button._copyTimer);
+ button._copyTimer=setTimeout(()=>{button.textContent="Copy";},2000);
+}
+const dealsDialog=$("shopify-deals-dialog");
+if(dealsDialog)dealsDialog.addEventListener("click",e=>{
+ const c=e.target.closest("[data-copy]");
+ if(c){copyPartnerCode(c.dataset.copy,c);return;}
+ const b=e.target.closest("[data-deal]");
+ if(b){dealsDialog.close();setDestination(boothPlaces.get(b.dataset.deal.toUpperCase()));}
+});
+document.addEventListener("click",e=>{
+ document.querySelectorAll("details.header-more[open]").forEach(d=>{
+   if(!d.contains(e.target)||e.target.closest(".header-menu button,.header-menu a"))d.removeAttribute("open");
+ });
+});
+document.addEventListener("keydown",e=>{
+ if(e.key!=="Escape")return;
+ document.querySelectorAll("details.header-more[open]").forEach(d=>{
+   d.removeAttribute("open");d.querySelector("summary").focus();
+ });
+});
+(()=>{
+ const st=$("status");if(!st)return;
+ const generic=new Set(["Select a starting point and destination to draw walking directions.","Choose your starting point or tap a location on the map.","Choose where you are standing to draw your route.","Now choose a destination or tap the map."]);
+ const sync=()=>st.classList.toggle("status-quiet",generic.has(st.textContent.trim()));
+ new MutationObserver(sync).observe(st,{childList:true,characterData:true,subtree:true});
+ sync();
+})();
+
 $("photos-open").onclick=()=>{
  dialog("Floor photos",feed.map(p=>'<figure><img class="feed-photo" src="'+esc(/^https?:\/\/|^[a-z0-9_./-]+$/i.test(assets[p.photoUrl]||"")?assets[p.photoUrl]:"") +'" alt="'+esc(p.caption||"Floor photo")+'"><figcaption>'+esc(p.caption)+" · "+esc(p.displayName)+'</figcaption></figure>').join("")||"<p>No floor photos are available.</p>");
 };

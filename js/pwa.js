@@ -34,7 +34,7 @@
     if (isStandalone()) return;
     banner.dataset.kind = kind;
     if (kind === "ios") {
-      msg.innerHTML = "On iPhone or iPad: tap the <strong>Share</strong> button, then <strong>Add to Home Screen</strong>.";
+      msg.innerHTML = "In Safari, open <strong>Share</strong> (under <strong>•••</strong> in the compact layout), then <strong>Add to Home Screen</strong>.";
       btn.hidden = true;
     } else if (kind === "prompt") {
       msg.textContent = "Add it to your home screen. It works offline at the show.";

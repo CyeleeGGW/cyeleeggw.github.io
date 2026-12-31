@@ -3,7 +3,7 @@
 @font-face{font-family:"Barlow Condensed";src:url("../fonts/BarlowCondensed-SemiBold.ttf") format("truetype");font-weight:600;font-style:normal;font-display:swap}
 @font-face{font-family:"Barlow Condensed";src:url("../fonts/BarlowCondensed-Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;background:#0b0c0e}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overscroll-behavior:none;background:#0b0b0c}
 body.native-app{
   overscroll-behavior:none;
   -webkit-tap-highlight-color:transparent;
@@ -26,8 +26,8 @@ dialog{margin-top:max(env(safe-area-inset-top,0px),auto)}
 .about-body li{margin:2px 0}
 .about-offline{border-left:3px solid var(--blue,#1a75cf);padding-left:10px}
 .about-links{display:flex;flex-wrap:wrap;gap:14px}
-.about-links a{color:var(--gold-2,#e4c878)}
-.about-version{color:var(--muted,#b7b3a8);font-size:13px}
+.about-links a{color:var(--gold-2,#c8a24a)}
+.about-version{color:var(--muted,#a1a1a6);font-size:13px}
 
 /* Keep the map usable on short phone screens in landscape */
 @media (orientation:landscape) and (max-height:500px){
@@ -35,14 +35,14 @@ dialog{margin-top:max(env(safe-area-inset-top,0px),auto)}
 }
 
 /* Install banner */
-.install-banner{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:10px 12px;background:#14161a;color:#f5f5f2;border:1px solid #c8a24a;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.6)}
+.install-banner{position:fixed;z-index:60;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));width:min(520px,calc(100% - 20px));display:flex;align-items:center;gap:12px;padding:10px 12px;background:#151517;color:#f2f2f2;border:1px solid #c8a24a;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.6)}
 .install-banner[hidden]{display:none!important}
 .install-banner img{border-radius:8px;flex:0 0 auto}
 .install-text{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0;font-size:14px;line-height:1.3}
-.install-text strong{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:18px;text-transform:uppercase;letter-spacing:.03em;color:#e4c878}
-.install-text span{color:#d6d2c8}
-.install-btn{flex:0 0 auto;background:#1a75cf;border:1px solid #1a75cf;color:#fff;border-radius:6px;padding:8px 14px;font-weight:700}
+.install-text strong{font-family:"Barlow Condensed","Arial Narrow",Arial,sans-serif;font-size:18px;text-transform:uppercase;letter-spacing:.03em;color:#c8a24a}
+.install-text span{color:#a1a1a6}
+.install-btn{flex:0 0 auto;background:#1a75cf;border:1px solid #1a75cf;color:#f2f2f2;border-radius:6px;padding:8px 14px;font-weight:700}
 .install-btn[hidden]{display:none!important}
-.install-close{flex:0 0 auto;background:transparent;border:0;color:#b7b3a8;font-size:24px;line-height:1;padding:4px 6px}
+.install-close{flex:0 0 auto;background:transparent;border:0;color:#a1a1a6;font-size:24px;line-height:1;padding:4px 6px}
 @media (display-mode: standalone){.install-banner{display:none!important}}
 

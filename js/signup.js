@@ -55,91 +55,61 @@
     } catch (e) { return ""; }
   }
 
-  function profileBody(entry) {
-    var attrs = {
-      email: entry.email,
-      first_name: entry.first_name,
-      last_name: entry.last_name,
-      properties: {
-        attendee_type: entry.attendee_type,
-        attendee_type_other: entry.attendee_type_other || "",
-        source: "SHOT Show 2027 Map",
-        signup_page: entry.signup_page
-      }
-    };
-    if (entry.phone_number) attrs.phone_number = entry.phone_number;
-    if (entry.organization) attrs.organization = entry.organization;
-    if (entry.booth_start) attrs.properties.booth_start = entry.booth_start;
-    return { data: { type: "profile", attributes: attrs } };
+  function encodePayload(obj) {
+    return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
   }
 
-  function headers() {
-    return {
-      "accept": "application/vnd.api+json",
-      "content-type": "application/vnd.api+json",
-      "revision": REVISION
+  async function identifyProfile(entry) {
+    var props = {
+      $email: entry.email,
+      $first_name: entry.first_name,
+      $last_name: entry.last_name,
+      shot_map_signup: "yes",
+      attendee_type: entry.attendee_type,
+      attendee_type_other: entry.attendee_type_other || "",
+      source: "SHOT Show 2027 Map",
+      signup_page: entry.signup_page,
+      marketing_consent: entry.consent ? "yes" : "no"
     };
-  }
-
-  async function postKlaviyo(path, body) {
-    var res = await fetch("https://a.klaviyo.com/client/" + path + "/?company_id=" + encodeURIComponent(COMPANY), {
-      method: "POST",
-      headers: headers(),
-      body: JSON.stringify(body)
-    });
-    if (!res.ok && res.status !== 202) {
-      var text = "";
-      try { text = await res.text(); } catch (e) {}
-      var err = new Error("Klaviyo " + path + " " + res.status + " " + text.slice(0, 180));
+    if (entry.phone_number) props.$phone_number = entry.phone_number;
+    if (entry.organization) props.$organization = entry.organization;
+    if (entry.booth_start) props.booth_start = entry.booth_start;
+    // The newer /client/* endpoints answer browser preflight with Access-Control-Allow-Methods: OPTIONS,
+    // so Chrome blocks the POST. The legacy identify endpoint accepts a GET from this origin.
+    var res = await fetch("https://a.klaviyo.com/api/identify?data=" + encodeURIComponent(encodePayload({ token: COMPANY, properties: props })), { method: "GET" });
+    var text = "";
+    try { text = await res.text(); } catch (e) {}
+    if (!res.ok || String(text).trim() !== "1") {
+      var err = new Error("Klaviyo identify " + res.status + " " + String(text).slice(0, 120));
       err.status = res.status;
       throw err;
     }
-    return res.status;
+  }
+
+  async function subscribeToList(entry) {
+    var body = new URLSearchParams();
+    body.set("g", LIST_ID);
+    body.set("email", entry.email);
+    body.set("$fields", "$first_name,$last_name");
+    body.set("$first_name", entry.first_name);
+    body.set("$last_name", entry.last_name);
+    if (entry.organization) {
+      body.set("$fields", "$first_name,$last_name,$organization");
+      body.set("$organization", entry.organization);
+    }
+    var res = await fetch("https://manage.kmail-lists.com/ajax/subscriptions/subscribe", { method: "POST", body: body });
+    var json = null;
+    try { json = await res.json(); } catch (e) {}
+    if (!res.ok || !json || json.success !== true) {
+      var err = new Error("Klaviyo subscribe " + res.status);
+      err.status = res.status;
+      throw err;
+    }
   }
 
   async function sendEntry(entry) {
-    await postKlaviyo("profiles", profileBody(entry));
-    if (entry.consent) {
-      await postKlaviyo("subscriptions", {
-        data: {
-          type: "subscription",
-          attributes: {
-            custom_source: "SHOT Show 2027 Map",
-            profile: {
-              data: {
-                type: "profile",
-                attributes: {
-                  email: entry.email,
-                  subscriptions: { email: { marketing: { consent: "SUBSCRIBED" } } }
-                }
-              }
-            }
-          },
-          relationships: { list: { data: { type: "list", id: LIST_ID } } }
-        }
-      });
-    } else {
-      // Add to the list without marketing consent when the client API allows an empty subscriptions object.
-      try {
-        await postKlaviyo("subscriptions", {
-          data: {
-            type: "subscription",
-            attributes: {
-              custom_source: "SHOT Show 2027 Map",
-              profile: {
-                data: {
-                  type: "profile",
-                  attributes: { email: entry.email, subscriptions: {} }
-                }
-              }
-            },
-            relationships: { list: { data: { type: "list", id: LIST_ID } } }
-          }
-        });
-      } catch (e) {
-        // Profile-only record is enough if list membership without consent is rejected.
-      }
-    }
+    await identifyProfile(entry);
+    if (entry.consent) await subscribeToList(entry);
   }
 
   function readQueue() {

@@ -1,8 +1,12 @@
 
-import { buildGrid, walk, distance, cleanName } from "./routing.js";
+import { planRoute, distance, cleanName, feetText, nearest as findNearest, placeLabel, shortNames, gate, esc1, esc2, bridge2, bridge3 } from "./routing.js";
 
 const $ = id => document.getElementById(id);
-const assets = window.CYELEE_GGW_ASSETS;
+const assets = (() => {
+  const el = document.getElementById("cyelee-ggw-map-config");
+  if (el && el.textContent) { try { return JSON.parse(el.textContent); } catch {} }
+  return window.CYELEE_GGW_ASSETS || {};
+})();
 const PAGE = "https://www.cyeleeoptics.com/pages/cyelee-ggw-map";
 const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
 const areas = new Map();
@@ -14,24 +18,10 @@ let start = null, destination = null, route = null, selected = null, routeLeg = 
 let mode = "select";
 let category = null;
 let ready = false;
-let deals = [], feed = [];
+let deals = [], feed = [], eventsSchedule = null, eventDayFilter = "all", eventQuery = "";
 const canvas = $("canvas"), ctx = canvas.getContext("2d"), map = $("map");
 let view = { scale: 1, x: 0, y: 0 };
 let frame = 0;
-const shortNames = { 1:"Venetian Level 1", 2:"Venetian Level 2", 3:"Caesars Forum", 4:"Venetian Level 5", 7:"Level 5 Reloaded" };
-
-const gate = {
-  1: { id:"entrance-1", areaId:1, name:"Main Entrance / Exit", x:1968, y:2420 },
-  2: { id:"entrance-2", areaId:2, name:"Level 2 Escalator Entrance", x:1450, y:2460 },
-  3: { id:"entrance-3", areaId:3, name:"Caesars Forum Registration / Lobby", x:1760, y:520 },
-  4: { id:"entrance-4", areaId:4, name:"Level 5 Elevators", x:1800, y:2000 },
-  7: { id:"entrance-7", areaId:7, name:"Level 5 Reloaded Elevators", x:1620, y:1620 }
-};
-const esc1 = {id:"esc-1",areaId:1,name:"Level 1 Escalators",x:1968,y:2460};
-const esc2 = {id:"esc-2",areaId:2,name:"Level 2 Escalators",x:1450,y:2460};
-const bridge2 = {id:"bridge-2",areaId:2,name:"SHOT Bridge",x:820,y:1680};
-const bridge3 = {id:"bridge-3",areaId:3,name:"SHOT Bridge",x:2100,y:2140};
-
 function add(p) {
   p.category = p.category || "booth";
   p.aliases = p.aliases || [];
@@ -127,47 +117,68 @@ function initialize(floor, ex) {
 function subtitle(p){
   return (p.booth ? "Booth "+p.booth+" · " : "") + (shortNames[p.areaId] || p.hall);
 }
-function label(p){
-  if(!p)return "";
-  return p.booth && p.category==="booth" && !p.name.startsWith("Booth ") ? p.name+" ("+p.booth+")" : p.name;
-}
-function nearest(areaId,p,exclude){
-  let best=null,bd=Infinity;
-  for(const b of areas.get(areaId).booths){
-    if(!b.booth || b===exclude)continue;
-    const dx=Math.max(b.x-p.x,0,p.x-b.x-b.w),dy=Math.max(b.y-p.y,0,p.y-b.y-b.h);
-    const d=Math.hypot(dx,dy);
-    if(d<bd){bd=d;best=b;}
-  }
-  return best;
-}
+const label = placeLabel;
+const nearest = (areaId, p, exclude) => findNearest(areas, areaId, p, exclude);
 function categoryPlaces(c){
   return allPlaces.filter(p=>p.category===c || (p.secondary||[]).includes(c));
 }
+function norm(s){
+  return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+}
+function editClose(a,b){
+  if(Math.abs(a.length-b.length)>1)return false;
+  let i=0,j=0,diff=0;
+  while(i<a.length&&j<b.length){
+    if(a[i]===b[j]){i++;j++;}
+    else{
+      if(++diff>1)return false;
+      if(a.length>b.length)i++;
+      else if(b.length>a.length)j++;
+      else{i++;j++;}
+    }
+  }
+  return diff+(a.length-i)+(b.length-j)<=1;
+}
 function search(query,limit=12){
-  const q=query.trim().toLowerCase();
+  const raw=String(query||"").trim().toLowerCase().replace(/^#/,"").replace(/^booth\s+/,"");
+  const q=norm(raw);
   if(!q){
     const nearby=places.get(gate[activeArea].id);
-    return allPlaces.filter(p=>p.category!=="booth"&&p.category!=="hall"&&p.areaId===activeArea).slice(0,limit).concat(
-      category==="booth"?[]:[]
-    ).sort((a,b)=>distance(a,nearby)-distance(b,nearby));
+    return allPlaces.filter(p=>p.category!=="booth"&&p.category!=="hall"&&p.areaId===activeArea)
+      .sort((a,b)=>distance(a,nearby)-distance(b,nearby)).slice(0,limit);
   }
-  const terms=q.split(/\s+/);
+  const terms=q.split(/\s+/).filter(Boolean);
   const results=[];
+  const seen=new Set();
   for(const p of allPlaces){
-    if(!terms.every(t=>p.search.includes(t)))continue;
+    if(!terms.every(t=>p.search.includes(t)||norm(p.search).includes(t)))continue;
+    const key=(p.booth||p.id)+"|"+p.areaId+"|"+p.name.toLowerCase();
+    if(seen.has(key))continue;
+    seen.add(key);
     const n=p.name.toLowerCase(), b=(p.booth||"").toLowerCase();
     let score=10;
-    if(b===q)score=0;
-    else if(n===q)score=1;
-    else if(n.startsWith(q))score=2;
-    else if(p.aliases.some(a=>a.toLowerCase().startsWith(q)))score=3;
-    else if(n.includes(q))score=4;
-    else if(b.startsWith(q))score=5;
+    if(b===raw||b===q)score=0;
+    else if(n===raw||norm(n)===q)score=1;
+    else if(n.startsWith(raw)||norm(n).startsWith(q))score=2;
+    else if(p.aliases.some(a=>a.toLowerCase().startsWith(raw)||norm(a).startsWith(q)))score=3;
+    else if(n.includes(raw)||norm(n).includes(q))score=4;
+    else if(b.startsWith(raw)||b.startsWith(q))score=5;
     else if(p.category!=="booth")score=6;
     if(p.areaId===activeArea)score-=.25;
-    if(/^(reserved|available|unnamed space)$/i.test(p.name)&&b!==q)score+=10;
+    if(/^(reserved|available|unnamed space)$/i.test(p.name)&&b!==raw&&b!==q)score+=10;
     results.push({p,score});
+  }
+  // Typo fallback (1 edit distance on tokens >= 4 chars) if few exact matches
+  if(results.length<5 && terms.some(t=>t.length>=4)){
+    for(const p of allPlaces){
+      const key=(p.booth||p.id)+"|"+p.areaId+"|"+p.name.toLowerCase();
+      if(seen.has(key))continue;
+      const words=norm(p.name+" "+(p.booth||"")+" "+p.aliases.join(" ")).split(/\s+/);
+      const ok=terms.every(t=>p.search.includes(t)||(t.length>=4&&words.some(w=>w.length>=4&&editClose(t,w))));
+      if(!ok)continue;
+      seen.add(key);
+      results.push({p,score:12+(p.areaId===activeArea?0:.25)});
+    }
   }
   results.sort((a,b)=>a.score-b.score||a.p.name.localeCompare(b.p.name));
   return results.slice(0,limit).map(r=>r.p);
@@ -177,93 +188,12 @@ function categoryName(c){
   return ({booth:"Exhibitor booth",entrance:"Entrance / landmark",hall:"Hall / floor",event:"Event / exhibit",food:"Food",restroom:"Restrooms",amenity:"Amenity",custom:"Selected location"})[c]||"";
 }
 
-function transitions(a,b){
-  if(a===b)return [];
-  const legs=[];
-  let current=a;
-  function venetianTo(target){
-    if(current===target)return;
-    const exit=current===1?esc1:current===2?esc2:gate[current];
-    const entry=target===1?esc1:target===2?esc2:gate[target];
-    let text;
-    if((current===1&&target===2)||(current===2&&target===1)){
-      text="Take the escalators "+(target===2?"up":"down")+" to "+shortNames[target]+".";
-    }else if(target===4||target===7){
-      text="Take the Venetian elevators to Level 5, Palazzo Ballroom ("+areas.get(target).name+").";
-    }else{
-      text="Take the Venetian elevators from Level 5 to "+shortNames[target]+".";
-    }
-    legs.push({from:current,to:target,exit,entry,text,minutes:(current===1||current===2)&&(target===1||target===2)?3:5});
-    current=target;
-  }
-  if(a===3){
-    legs.push({from:3,to:2,exit:bridge3,entry:bridge2,text:"Cross the SHOT Bridge from Caesars Forum to Venetian Expo Level 2.",minutes:12});
-    current=2;
-    venetianTo(b);
-  }else if(b===3){
-    venetianTo(2);
-    legs.push({from:2,to:3,exit:bridge2,entry:bridge3,text:"Cross the SHOT Bridge from Venetian Expo Level 2 to Caesars Forum.",minutes:12});
-  }else venetianTo(b);
-  return legs;
-}
-
-function feetText(f){
-  if(f<10)return "a few feet";
-  return (f<100?Math.round(f/5)*5:Math.round(f/10)*10).toLocaleString()+" ft";
-}
-
-function walkingSteps(seg){
-  const a=areas.get(seg.areaId), pts=seg.points;
-  const out=[];
-  let chunk=null;
-  const chunks=[];
-  for(let i=1;i<pts.length;i++){
-    const p=pts[i-1],q=pts[i],len=distance(p,q);
-    if(!len)continue;
-    const dir=[Math.sign(q.x-p.x),Math.sign(q.y-p.y)];
-    if(chunk&&chunk.dir[0]===dir[0]&&chunk.dir[1]===dir[1]){
-      chunk.len+=len;chunk.end=q;
-    }else{
-      chunk={dir,len,start:p,end:q};chunks.push(chunk);
-    }
-  }
-  // Combine tiny aisle adjustments into neighboring directions for readable instructions.
-  const merged=[];
-  for(const c of chunks){
-    c.total=c.len;
-    merged.push({...c});
-  }
-  for(let i=0;i<merged.length;i++){
-    if(merged.length>1&&merged[i].len/a.pxPerFt<12){
-      const j=i===0?1:i-1;
-      const target=merged[j],c=merged[i];
-      if(i===0)target.start=c.start;else target.end=c.end;
-      target.total+=c.total;
-      merged.splice(i,1);i--;
-    }
-  }
-  for(let i=0;i<merged.length;i++){
-    const c=merged[i];
-    const direction=c.dir[0]>0?"right":c.dir[0]<0?"left":c.dir[1]>0?"bottom":"top";
-    const near=nearest(seg.areaId,c.end);
-    let text;
-    if(i===0)text="Walk "+feetText(c.total/a.pxPerFt)+" toward the "+direction+" of the map";
-    else{
-      const p=merged[i-1].dir;
-      const cross=p[0]*c.dir[1]-p[1]*c.dir[0];
-      if(cross===0&&p[0]===c.dir[0]&&p[1]===c.dir[1])text="Continue "+feetText(c.total/a.pxPerFt)+" toward the "+direction+" of the map";
-      else text="Turn "+(cross>0?"right":cross<0?"left":"around")+" and walk "+feetText(c.total/a.pxPerFt);
-    }
-    if(near)text+=", near booth "+near.booth;
-    out.push({text:text+".",leg:seg.index});
-  }
-  return out;
-}
-
-function calculate(){
+function calculate(syncInputs = true){
   if(!ready)return;
-  $("start").value=label(start);
-  $("destination").value=label(destination);
+  if(syncInputs){
+    $("start").value=label(start);
+    $("destination").value=label(destination);
+  }
   route=null;
   if(!start||!destination){
     $("directions").hidden=true;
@@ -272,26 +202,9 @@ function calculate(){
     draw();return;
   }
   try{
-    const changes=transitions(start.areaId,destination.areaId);
-    const segments=[];
-    let current=start;
-    for(const t of changes){
-      segments.push({...walk(areas.get(current.areaId),current,t.exit),transition:t});
-      current=t.entry;
-    }
-    segments.push(walk(areas.get(current.areaId),current,destination));
-    const steps=[{text:"Start at "+label(start)+" — "+shortNames[start.areaId]+".",leg:0}];
-    segments.forEach((s,i)=>{
-      s.index=i;
-      steps.push(...walkingSteps(s));
-      if(s.transition)steps.push({text:s.transition.text+" Then view "+shortNames[s.transition.to]+".",leg:i+1,transition:true});
-    });
-    steps.push({text:"Arrive at "+label(destination)+" in "+shortNames[destination.areaId]+".",leg:segments.length-1});
-    if(destination.note)steps.push({text:destination.note,leg:segments.length-1});
-    const feet=segments.reduce((s,x)=>s+x.feet,0);
-    const minutes=Math.max(0,Math.ceil(feet/220+changes.reduce((s,t)=>s+t.minutes,0)));
-    route={segments,steps,feet,minutes};
+    route=planRoute(areas,start,destination);
     routeLeg=0;
+    const {segments,steps,feet,minutes}=route;
     $("directions").hidden=false;
     $("browse").hidden=true;
     $("directions-title").textContent=label(destination);
@@ -300,7 +213,6 @@ function calculate(){
     $("steps").innerHTML=steps.map(s=>'<li><button type="button" data-leg="'+s.leg+'" class="'+(s.transition?"transition":"")+'">'+esc(s.text)+'</button></li>').join("");
     $("status").textContent="";
     showLeg(0,true);
-    save();
   }catch(err){
     console.error(err);
     $("directions").hidden=true;
@@ -310,10 +222,10 @@ function calculate(){
   }
 }
 
-function save(){
+function clearSavedState(){
   try{
-    if(start)localStorage.setItem("cyelee-ggw-wayfinding-start",JSON.stringify(start.id));
-    if(start&&start.category==="custom")localStorage.setItem("cyelee-ggw-wayfinding-custom",JSON.stringify(start));
+    localStorage.removeItem("cyelee-ggw-wayfinding-start");
+    localStorage.removeItem("cyelee-ggw-wayfinding-custom");
   }catch(e){}
 }
 
@@ -366,7 +278,14 @@ function setupCombo(id){
     input.blur();
   }
   input.addEventListener("focus",()=>{closeResults();render();input.select();});
-  input.addEventListener("input",()=>{closeResults();render();});
+  input.addEventListener("input",()=>{
+    if(input.value.trim()===""){
+      if(id==="start")start=null;else destination=null;
+      clearSavedState();
+      calculate(false);
+    }
+    closeResults();render();
+  });
   input.addEventListener("keydown",e=>{
     if(e.key==="ArrowDown"||e.key==="ArrowUp"){
       e.preventDefault();
@@ -392,41 +311,110 @@ function setupCombo(id){
 document.addEventListener("pointerdown",e=>{
   if(!e.target.closest(".combo")){
     closeResults();
-    if(ready){$("start").value=label(start);$("destination").value=label(destination);}
+    if(ready){
+      let changed=false;
+      if($("start").value.trim()===""){if(start){start=null;clearSavedState();changed=true;}}
+      else{$("start").value=label(start);}
+      if($("destination").value.trim()===""){if(destination){destination=null;changed=true;}}
+      else{$("destination").value=label(destination);}
+      if(changed)calculate(false);
+    }
   }
 });
 
 const categories=[
-  ["booth","Exhibitors"],["event","Events & stages"],["hall","Halls & floors"],
-  ["food","Food"],["restroom","Restrooms"],["amenity","Amenities"],["entrance","Entrances"]
+  ["booth","Exhibitors"],["hall","Halls & floors"],
+  ["food","Food"],["restroom","Restrooms"],["amenity","Amenities"],["entrance","Entrances"],["event","Events"]
 ];
+function resolveEventPlace(placeId){
+  if(!placeId)return null;
+  if(placeId.startsWith("booth:"))return boothPlaces.get(placeId.slice(6).toUpperCase())||null;
+  return places.get(placeId)||null;
+}
 function renderCategories(){
-  $("categories").innerHTML=categories.map(c=>'<button type="button" data-category="'+c[0]+'" aria-pressed="'+(category===c[0])+'">'+(c[0]==="food"?"Food":c[1])+'</button>').join("");
+  $("categories").innerHTML=categories.map(c=>'<button type="button" data-category="'+c[0]+'" aria-pressed="'+(category===c[0])+'">'+esc(c[1])+'</button>').join("");
+}
+function renderEventsSchedule(){
+  const evs=(eventsSchedule&&eventsSchedule.events)||[];
+  const days=[];
+  for(const ev of evs){if(!days.some(d=>d.date===ev.date))days.push({date:ev.date,day:ev.day,shortDay:ev.shortDay});}
+  const q=eventQuery.trim().toLowerCase();
+  const filtered=evs.filter(ev=>{
+    if(eventDayFilter!=="all"&&ev.date!==eventDayFilter)return false;
+    if(!q)return true;
+    const hay=(ev.title+" "+ev.day+" "+ev.time+" "+ev.location+" "+ev.venue+" "+ev.category+" "+(ev.note||"")).toLowerCase();
+    return q.split(/\s+/).every(t=>hay.includes(t));
+  });
+  const byDay=new Map();
+  for(const ev of filtered){
+    if(!byDay.has(ev.day))byDay.set(ev.day,[]);
+    byDay.get(ev.day).push(ev);
+  }
+  const dayChips='<div class="event-days" role="group" aria-label="Filter events by day">'+
+    '<button type="button" data-ev-day="all" class="'+(eventDayFilter==="all"?"active":"")+'" aria-pressed="'+(eventDayFilter==="all")+'">All days</button>'+
+    days.map(d=>'<button type="button" data-ev-day="'+esc(d.date)+'" class="'+(eventDayFilter===d.date?"active":"")+'" aria-pressed="'+(eventDayFilter===d.date)+'">'+esc(d.shortDay)+'</button>').join("")+
+  '</div>';
+  const searchBar='<div class="event-search-wrap"><label class="sr-only" for="event-search">Search events</label><input id="event-search" type="search" autocomplete="off" placeholder="Search events, days, or venues…" value="'+esc(eventQuery)+'"></div>';
+  let body="";
+  if(!filtered.length){
+    body='<p class="empty">No scheduled events match your filter.</p>';
+  }else{
+    for(const [dayName,items] of byDay){
+      body+='<div class="event-day-group"><h3 class="event-day-title">'+esc(dayName)+'</h3>';
+      for(const ev of items){
+        const target=resolveEventPlace(ev.placeId);
+        body+='<article class="event-card">'+
+          '<div class="event-meta"><span class="event-time">'+esc(ev.time)+'</span><span class="event-cat">'+esc(ev.category)+'</span></div>'+
+          '<strong>'+esc(ev.title)+'</strong>'+
+          '<span class="event-loc">'+esc(ev.location)+' · '+esc(ev.venue)+'</span>'+
+          (ev.note?'<span class="event-note">'+esc(ev.note)+'</span>':"")+
+          (target?'<div class="event-actions"><button type="button" class="event-dir" data-go="'+esc(target.id)+'">Get directions</button><button type="button" class="browse-start" data-start="'+esc(target.id)+'" aria-label="Start at '+esc(ev.title)+'">Start here</button></div>':
+            '<span class="event-unmapped">Off-site or room not on indoor floor plan</span>')+
+        '</article>';
+      }
+      body+='</div>';
+    }
+  }
+  const srcUrl=(eventsSchedule&&/^https:\/\//.test(eventsSchedule.source||""))?eventsSchedule.source:"https://shotshow.org/schedule/";
+  const updated=(eventsSchedule&&eventsSchedule.lastUpdated)||"December 30, 2026";
+  const cite='<p class="event-source">Source: <a href="'+esc(srcUrl)+'" target="_blank" rel="noopener noreferrer">Official SHOT Show 2027 Schedule</a> · Last updated: '+esc(updated)+'</p>';
+  return (route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+searchBar+dayChips+body+cite;
 }
 function browse(c,initial=false){
   if(!ready)return;
   category=c;closeResults();renderCategories();
+  const names={booth:"Exhibitors on "+shortNames[activeArea],event:"SHOT Show 2027 Events",hall:"Halls & floors",food:"Food & dining",restroom:"Restrooms",amenity:"Amenities & services",entrance:"Entrances & landmarks"};
+  $("browse").hidden=false;$("directions").hidden=true;
+  $("browse-title").textContent=names[c]||"Browse";
+  if(c==="event"){
+    $("browse-note").textContent="Official SHOT Show 2027 schedule grouped by day. Events with mapped floor locations include walking directions.";
+    $("browse-list").innerHTML=renderEventsSchedule();
+    const es=$("event-search");
+    if(es)es.addEventListener("input",()=>{
+      eventQuery=es.value;
+      const pos=es.selectionStart;
+      $("browse-list").innerHTML=renderEventsSchedule();
+      const es2=$("event-search");
+      if(es2){es2.focus();try{es2.setSelectionRange(pos,pos);}catch{}}
+    });
+    if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
+    return;
+  }
   let list=categoryPlaces(c);
   if(c==="booth"){
     const origin=start&&start.areaId===activeArea?start:gate[activeArea];
-    list=list.filter(p=>p.areaId===activeArea&&!/^reserved$|^available$/i.test(p.name)).sort((a,b)=>distance(a,origin)-distance(b,origin)).slice(0,40);
-  }else if(start){
-    list.sort((a,b)=>{
-      const ca=(a.areaId===start.areaId?0:1);
-      return (ca-(b.areaId===start.areaId?0:1)) || ((a.areaId===start.areaId?distance(a,start)/areas.get(a.areaId).pxPerFt:0)-(b.areaId===start.areaId?distance(b,start)/areas.get(b.areaId).pxPerFt:0));
-    });
+    list=list.filter(p=>p.areaId===activeArea&&!/^(reserved|available|unnamed space)$/i.test(p.name)).sort((a,b)=>distance(a,origin)-distance(b,origin)).slice(0,80);
+  }else if(c==="hall"){
+    list=list.sort((a,b)=>a.areaId-b.areaId||a.name.localeCompare(b.name));
+  }else{
+    list=list.sort((a,b)=>(a.areaId===activeArea?0:1)-(b.areaId===activeArea?0:1)||a.name.localeCompare(b.name));
   }
-  $("directions").hidden=true;$("browse").hidden=false;
-  const names={booth:"Exhibitors near you",event:"Events & exhibition areas",hall:"Halls & floors",food:"Food & dining",restroom:"Restrooms",amenity:"Amenities & lounges",entrance:"Entrances & landmarks"};
-  $("browse-title").textContent=names[c];
   let note=c==="booth"?"Showing booths on "+shortNames[activeArea]+". Use the destination search to find any exhibitor.":"Select a destination to draw a route.";
   if(c==="food"||c==="restroom")note="The supplied floor plans mark only the Level 1 food court and restrooms precisely. Other facilities are best located using venue signs or by asking at an information booth.";
-  if(c==="event")note="These event locations appear in the supplied floor plan. Check the official event schedule for sessions and stage announcements.";
   if(route)note+=' You can return to your current route below.';
   $("browse-note").textContent=note;
   $("browse-list").innerHTML=(route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+
     list.map(p=>'<div class="browse-item"><button type="button" class="browse-go" data-go="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+'</span></button><button type="button" class="browse-start" data-start="'+esc(p.id)+'" aria-label="Start at '+esc(p.name)+'">Start here</button></div>').join("");
-  if(c==="event")$("browse-list").insertAdjacentHTML("beforeend",'<p><a href="https://shotshow.org/schedule/" target="_blank" rel="noopener noreferrer">View official SHOT Show schedule</a></p>');
   if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("categories").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b)browse(b.dataset.category);});
@@ -434,6 +422,7 @@ $("browse-list").addEventListener("click",e=>{
  const go=e.target.closest("[data-go]"),st=e.target.closest("[data-start]");
  if(go)setDestination(places.get(go.dataset.go));
  else if(st)setStart(places.get(st.dataset.start));
+ else if(e.target.closest("[data-ev-day]")){eventDayFilter=e.target.closest("[data-ev-day]").dataset.evDay;browse("event",true);}
  else if(e.target.closest("#back-route")){$("browse").hidden=true;$("directions").hidden=false;}
 });
 
@@ -700,7 +689,7 @@ $("swap").onclick=()=>{
  [start,destination]=[destination,start];closeResults();calculate();
 };
 $("clear").onclick=()=>{
- destination=null;route=null;selected=null;$("selected").hidden=true;category=null;renderCategories();calculate();fit();
+ start=null;destination=null;route=null;selected=null;$("selected").hidden=true;category=null;clearSavedState();renderCategories();calculate();fit();
 };
 $("directions").addEventListener("click",e=>{
  const b=e.target.closest("[data-leg]");if(b)showLeg(Number(b.dataset.leg));
@@ -765,7 +754,7 @@ $("deals-open").onclick=()=>{
  }).join(""):"<p>No partner deals are available.</p>");
 };
 $("photos-open").onclick=()=>{
- dialog("Floor photos",feed.map(p=>'<figure><img class="feed-photo" src="'+esc(assets[p.photoUrl]||"") +'" alt="'+esc(p.caption||"Floor photo")+'"><figcaption>'+esc(p.caption)+" · "+esc(p.displayName)+'</figcaption></figure>').join("")||"<p>No floor photos are available.</p>");
+ dialog("Floor photos",feed.map(p=>'<figure><img class="feed-photo" src="'+esc(/^https?:\/\/|^[a-z0-9_./-]+$/i.test(assets[p.photoUrl]||"")?assets[p.photoUrl]:"") +'" alt="'+esc(p.caption||"Floor photo")+'"><figcaption>'+esc(p.caption)+" · "+esc(p.displayName)+'</figcaption></figure>').join("")||"<p>No floor photos are available.</p>");
 };
 $("dialog-content").addEventListener("click",e=>{
  const b=e.target.closest("[data-deal]");
@@ -785,13 +774,7 @@ async function init(){
    initialize(floor,ex);
    ready=true;
    sizeMap();renderCategories();fit();
-   try{
-     const id=JSON.parse(localStorage.getItem("cyelee-ggw-wayfinding-start")||"null");
-     if(id==="custom"){
-       const p=JSON.parse(localStorage.getItem("cyelee-ggw-wayfinding-custom")||"null");
-       if(p&&areas.has(p.areaId))start=p;
-     }else if(id)start=places.get(id)||null;
-   }catch(e){}
+   clearSavedState();
    const params=new URLSearchParams(location.search);
    const booth=params.get("booth");
    if(booth&&boothPlaces.has(booth.toUpperCase()))destination=boothPlaces.get(booth.toUpperCase());
@@ -799,13 +782,15 @@ async function init(){
    browse("entrance",true);
    if(route){$("browse").hidden=true;$("directions").hidden=false;}
    document.body.dataset.ready="true";
-   const extras=await Promise.allSettled([load("data/deals.json"),load("data/feed.json")]);
+   const extras=await Promise.allSettled([load("data/deals.json"),load("data/feed.json"),load("data/events.json")]);
    if(extras[0].status==="fulfilled")deals=extras[0].value.deals||[];
    if(extras[1].status==="fulfilled")feed=extras[1].value.posts||[];
+   if(extras[2].status==="fulfilled"){eventsSchedule=extras[2].value;if(category==="event")browse("event",true);}
  }catch(err){
    console.error(err);
-   $("status").innerHTML='The floor plan could not be loaded. <button type="button" id="retry">Try again</button>';
-   $("retry").onclick=()=>location.reload();
+   const st=$("status");st.textContent="The floor plan could not be loaded. ";
+   const retry=document.createElement("button");retry.type="button";retry.id="retry";retry.className="text-button";retry.textContent="Try again";
+   retry.onclick=()=>location.reload();st.appendChild(retry);
  }
 }
 setupCombo("start");setupCombo("destination");
@@ -823,3 +808,6 @@ window.cyeleeMap = {
  search,
  get places(){return allPlaces;}
 };
+
+window.addEventListener("orientationchange",()=>{setTimeout(()=>{if(ready){sizeMap();draw();}},150);});
+window.addEventListener("popstate",()=>{if(!ready)return;const b=new URLSearchParams(location.search).get("booth");if(b&&boothPlaces.has(b.toUpperCase()))setDestination(boothPlaces.get(b.toUpperCase()));});

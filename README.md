@@ -2,7 +2,7 @@
 
 A free, installable, offline map of **SHOT Show 2027** (Venetian Expo and Caesars Forum, Las Vegas, January 19–22, 2027), brought to you by **Cyelee Optics × Gulf Group Weapons**.
 
-**Live:** https://map.cyeleeoptics.com
+**Live:** https://e-beep-26.github.io/shot-show-map/
 
 - Search more than 2,700 exhibitors and booths.
 - Set where you are standing by searching, tapping the map, or choosing "I'm here".
@@ -12,7 +12,7 @@ A free, installable, offline map of **SHOT Show 2027** (Venetian Expo and Caesar
 
 ## Install on your phone
 
-Open https://map.cyeleeoptics.com once while you have a connection, and wait for the map to load. Then:
+Open https://e-beep-26.github.io/shot-show-map/ once while you have a connection, and wait for the map to load. Then:
 
 **iPhone / iPad (Safari)**
 1. Tap the **Share** button (the square with an arrow).
@@ -30,12 +30,11 @@ After installing, open it once more while online so everything is saved. After t
 
 ## Hosting (GitHub Pages)
 
-This is a static site with relative asset paths, served at the root of the custom domain.
+This is a static site with relative asset paths, served under /shot-show-map/ on GitHub Pages.
 
-- `CNAME` contains `map.cyeleeoptics.com`.
-- `.nojekyll` tells GitHub Pages to serve the files as they are.
-- In the repository: **Settings → Pages → Build and deployment**: Source "Deploy from a branch", Branch `main`, folder `/ (root)`. Then set **Custom domain** to `map.cyeleeoptics.com` and tick **Enforce HTTPS** once the certificate is issued.
-- DNS: a `CNAME` record for `map` pointing to `<github-user>.github.io`.
+- No custom domain is configured; do not add a CNAME file.
+- .nojekyll tells GitHub Pages to serve the files as they are.
+- In the repository: **Settings → Pages → Build and deployment**: Source "Deploy from a branch", Branch main, folder / (root). Keep **Enforce HTTPS** enabled.
 
 ### Updating the map data
 

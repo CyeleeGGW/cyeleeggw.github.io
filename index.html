@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Cyelee &amp; GGW SHOT Show Map</title>
+<meta name="description" content="Free offline SHOT Show 2027 walking map from Cyelee Optics and Gulf Group Weapons. Search any booth and get step-by-step directions across the Venetian Expo and Caesars Forum." />
+<link rel="canonical" href="https://map.cyeleeoptics.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Cyelee &amp; GGW SHOT Show Map" />
+<meta property="og:title" content="Cyelee &amp; GGW SHOT Show Map" />
+<meta property="og:description" content="Free offline SHOT Show 2027 walking map from Cyelee Optics and Gulf Group Weapons. Search any booth and get walking directions." />
+<meta property="og:url" content="https://map.cyeleeoptics.com/" />
+<meta property="og:image" content="https://map.cyeleeoptics.com/og.jpg" />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Cyelee and Gulf Group Weapons interactive SHOT Show 2027 map" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Cyelee &amp; GGW SHOT Show Map" />
+<meta name="twitter:description" content="Free offline SHOT Show 2027 walking map from Cyelee Optics and Gulf Group Weapons." />
+<meta name="twitter:image" content="https://map.cyeleeoptics.com/og.jpg" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="SHOT Map" />
+<meta name="application-name" content="SHOT Map" />
+<meta name="theme-color" content="#0b0c0e" />
+<meta name="color-scheme" content="dark" />
+<meta name="format-detection" content="telephone=no" />
+<link rel="icon" href="icons/favicon-32.png" />
+<link rel="stylesheet" href="css/app.css" />
+<link rel="stylesheet" href="css/native.css" />
+<script>
+window.CYELEE_GGW_ASSETS = {
+ "data/exhibitors.json": "data/exhibitors.json",
+ "data/floorplan.json": "data/floorplan.json",
+ "data/deals.json": "data/deals.json",
+ "data/feed.json": "data/feed.json",
+ "brand/cyelee-logo.png": "brand/cyelee-logo.png",
+ "brand/ggw-horizontal-header-logo.png": "brand/ggw-horizontal-header-logo.png",
+ "icons/favicon-32.png": "icons/favicon-32.png",
+ "feed/photo-1.jpg": "feed/photo-1.jpg"
+};
+</script>
+<script src="js/native.js" defer></script>
+<script src="js/pwa.js" defer></script>
+</head>
+<body class="native-app">
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brands">
+      <a href="https://www.cyeleeoptics.com/" target="_blank" rel="noopener noreferrer" data-external aria-label="Cyelee Optics home"><img class="cyelee" src="brand/cyelee-logo.png" alt="Cyelee Optics"></a>
+      <span class="cross" aria-hidden="true">×</span>
+      <a href="https://gulfgroupweapons.com/" target="_blank" data-external rel="noopener noreferrer" aria-label="Gulf Group Weapons"><img class="ggw" src="brand/ggw-horizontal-header-logo.png" alt="Gulf Group Weapons"></a>
+    </div>
+    <nav class="top-actions" aria-label="Map actions">
+      <button type="button" id="deals-open">Partner deals</button>
+      <button type="button" id="share">Share</button>
+      <button type="button" id="about-open">About</button>
+    </nav>
+  </div>
+</header>
+<main class="shell">
+  <div class="intro">
+    <div><p class="eyebrow">SHOT Show 2027 · Venetian Expo &amp; Caesars Forum</p><h1>Cyelee &amp; GGW Interactive SHOT Show Map</h1></div>
+    <button type="button" id="visit-cyelee" class="outline">Go to Cyelee · Booth 41935</button>
+  </div>
+  <div class="categories" id="categories" aria-label="Browse destinations"></div>
+  <div class="workspace">
+    <aside class="controls" aria-label="Plan your walk">
+      <div class="route-form">
+        <div class="field">
+          <div class="field-label"><span class="dot start-dot" aria-hidden="true"></span><label for="start">Starting point</label></div>
+          <div class="combo">
+            <input id="start" type="search" autocomplete="off" placeholder="Booth, entrance, or landmark" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="start-results">
+            <div id="start-results" class="results" role="listbox" hidden></div>
+          </div>
+          <div class="small-actions">
+            <button type="button" id="pick-start" class="text-button" aria-pressed="false">Tap map to set start</button>
+            <button type="button" id="locate" class="text-button">Use my location</button>
+          </div>
+          <div id="location-hint" class="location-hint" role="status" hidden></div>
+        </div>
+        <button type="button" id="swap" class="swap" aria-label="Swap starting point and destination">⇅ Swap</button>
+        <div class="field">
+          <div class="field-label"><span class="dot end-dot" aria-hidden="true"></span><label for="destination">Destination</label></div>
+          <div class="combo">
+            <input id="destination" type="search" autocomplete="off" placeholder="Search exhibitor, booth, food, or hall" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="destination-results">
+            <div id="destination-results" class="results" role="listbox" hidden></div>
+          </div>
+        </div>
+      </div>
+      <div id="status" class="status" role="status" aria-live="polite">Loading floor plans…</div>
+      <section id="directions" class="directions" hidden aria-labelledby="directions-title">
+        <div class="directions-head"><div><p class="eyebrow">Walking directions</p><h2 id="directions-title"></h2></div><button type="button" id="clear" class="text-button">Clear</button></div>
+        <p id="summary" class="summary"></p>
+        <div id="legs" class="legs"></div>
+        <ol id="steps"></ol>
+        <p class="note">Routes and times are estimates. Follow venue signs and staff directions.</p>
+      </section>
+      <section id="browse" class="browse" aria-labelledby="browse-title">
+        <h2 id="browse-title">Entrances &amp; landmarks</h2>
+        <p id="browse-note" class="note">Choose a starting point, then search for your destination.</p>
+        <div id="browse-list"></div>
+      </section>
+    </aside>
+    <section class="map-panel" aria-label="Interactive floor plan">
+      <div class="floors" id="floors" role="group" aria-label="Choose a floor"></div>
+      <div class="map-tools">
+        <span id="map-title"></span>
+        <div class="mode" role="group" aria-label="Map tap action">
+          <button type="button" data-mode="select" class="active" aria-pressed="true">Select</button>
+          <button type="button" data-mode="start" aria-pressed="false">Set start</button>
+          <button type="button" data-mode="end" aria-pressed="false">Set destination</button>
+        </div>
+      </div>
+      <div id="map" class="map">
+        <canvas id="canvas" tabindex="0" aria-label="Floor plan. Drag to pan, scroll to zoom. You can also use the starting point and destination fields."></canvas>
+        <div class="zoom">
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="fit" aria-label="Fit entire floor">Fit</button>
+        </div>
+        <div id="tap-hint" class="tap-hint" hidden></div>
+        <div id="selected" class="selected" hidden></div>
+      </div>
+      <div class="map-footer">
+        <span><i class="legend start-dot"></i>Start</span>
+        <span><i class="legend end-dot"></i>Destination</span>
+        <span><i class="legend cyelee-dot"></i>Cyelee</span>
+        <span><i class="legend amenity-dot"></i>Amenities &amp; events</span>
+        <span class="pan-help">Drag to pan · Pinch or scroll to zoom</span>
+      </div>
+    </section>
+  </div>
+  <footer class="bottom-bar"><span>Brought to you by Cyelee Optics &amp; Gulf Group Weapons</span><div class="instagram-links" aria-label="Instagram"><a class="instagram-link" href="https://www.instagram.com/cyeleeopticsofficial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @cyeleeopticsofficial"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@cyeleeopticsofficial</span></a><a class="instagram-link" href="https://www.instagram.com/gulfgroupweapons/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @gulfgroupweapons"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@gulfgroupweapons</span></a></div><div class="bottom-extra"><button type="button" id="photos-open" class="text-button">Floor photos</button><button type="button" id="install-open" class="text-button">Install this map</button><a href="https://shotshow.org/schedule/" target="_blank" rel="noopener noreferrer">Official event schedule</a></div></footer>
+</main>
+<div id="install-banner" class="install-banner" role="region" aria-label="Install this map" hidden>
+  <img src="icons/icon-96.png" alt="" width="40" height="40" />
+  <div class="install-text"><strong>Install this map</strong><span id="install-msg">Add it to your home screen. It works offline at the show.</span></div>
+  <button type="button" id="install-btn" class="install-btn">Install</button>
+  <button type="button" id="install-close" class="install-close" aria-label="Dismiss install hint">&#215;</button>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="info-dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button type="button" id="dialog-close" aria-label="Close">Close</button></div><div id="dialog-content"></div></dialog>
+
+<dialog id="about-dialog" class="about-dialog"><div class="dialog-head"><h2>About this app</h2><button type="button" id="about-close" aria-label="Close">Close</button></div>
+<div class="about-body">
+<p>The <strong>Cyelee &amp; GGW SHOT Map</strong> is a free, offline walking map of SHOT Show 2027 at the Venetian Expo and Caesars Forum in Las Vegas, January 19&ndash;22, 2027. It is brought to you by Cyelee Optics and Gulf Group Weapons.</p>
+<ul>
+<li>Search more than 2,700 exhibitors and booths.</li>
+<li>Set your starting point by searching, tapping the map, or using &ldquo;I&rsquo;m here&rdquo;.</li>
+<li>Get step-by-step walking directions, including routes between floors and venues.</li>
+<li>Find entrances, food, restrooms, events and partner deals.</li>
+</ul>
+<p class="about-offline"><strong>Works offline.</strong> Floor plans, exhibitor lists, deals and photos are stored inside the app, so no signal is needed on the show floor.</p>
+<p><strong>Privacy.</strong> This app does not collect, store or share personal data. Location is optional: if you tap &ldquo;Use my location&rdquo;, your position is checked on your phone only to suggest the nearest venue entrance and is never sent anywhere. Your saved starting point stays on this device.</p>
+<p>Routes and times are estimates. Follow venue signs and staff directions.</p>
+<div class="about-links"><a href="https://www.cyeleeoptics.com/" target="_blank" rel="noopener noreferrer" data-external>cyeleeoptics.com</a><a href="https://gulfgroupweapons.com/" target="_blank" rel="noopener noreferrer" data-external>gulfgroupweapons.com</a><a href="#" id="about-privacy" data-internal>Privacy policy</a></div>
+<p class="about-version">Version 1.0.0 &middot; Map data snapshot: December 30, 2026</p>
+</div></dialog>
+<dialog id="privacy-dialog" class="about-dialog"><div class="dialog-head"><h2>Privacy policy</h2><button type="button" id="privacy-close" aria-label="Close">Close</button></div>
+<div class="about-body">
+<p><em>Effective December 30, 2026. Cyelee Optics.</em></p>
+<p>The Cyelee &amp; GGW SHOT Map app does not collect, store, transmit or sell any personal information. It has no accounts, no advertising, no analytics and no tracking.</p>
+<p><strong>Location (optional).</strong> If you tap &ldquo;Use my location&rdquo;, the app asks your phone for permission to use your location while the app is open. Your location is used on your device only, to suggest whether you are near the Venetian Expo or Caesars Forum. It is not stored and never leaves your phone. You can decline and still use every feature by choosing or tapping your starting point.</p>
+<p><strong>Saved on your device.</strong> The starting point you choose is remembered on your device so it is there next time you open the app. Deleting the app removes it.</p>
+<p><strong>Links.</strong> Links to websites, Instagram and exhibitor pages open in your browser, which is governed by that site&rsquo;s own privacy policy.</p>
+<p><strong>Children.</strong> The app is intended for trade show attendees and is not directed to children under 13.</p>
+<p><strong>Contact.</strong> Questions: <a href="https://www.cyeleeoptics.com/pages/contact" target="_blank" rel="noopener noreferrer" data-external>cyeleeoptics.com/pages/contact</a></p>
+</div></dialog>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

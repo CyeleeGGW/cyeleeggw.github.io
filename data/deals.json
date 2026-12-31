@@ -1,1 +1,177 @@
-{"deals":[{"id":1,"brand":"Cyelee Optics","booths":["41935"],"codes":[{"code":"GGW","offer":"10% off"},{"code":"GGWEDG","offer":"25% off EDG orders"}],"offer":"","url":"https://alnk.to/fwwk8Lq","secondaryUrl":"","active":true},{"id":2,"brand":"Bucks Holsters","booths":["42737"],"codes":[{"code":"GGW","offer":"10% off Custom Kydex Holsters"}],"offer":"","url":"https://bucksholsters.com/","secondaryUrl":"","active":true},{"id":3,"brand":"Eberlestock","booths":["73017"],"codes":[{"code":"GGW","offer":"10% off"}],"offer":"","url":"https://eberlestock.com/GGW","secondaryUrl":"","active":true},{"id":4,"brand":"Olight","booths":["42531"],"codes":[],"offer":"Exclusive GGW Olight Links (ArkPro Series & PLX / PLX GL)","url":"https://www.olight.com/s/R50D3M","secondaryUrl":"https://www.olight.com/s/QMTHPK","active":true},{"id":5,"brand":"Silencer Shop","booths":["13215","13414"],"codes":[],"offer":"Gulf Group Weapons Silencer Shop Portal","url":"https://www.silencershop.com/GulfGroupWeapons","secondaryUrl":"","active":true},{"id":6,"brand":"Guns.com","booths":["14935"],"codes":[],"offer":"Shop New & Used via Gulf Group Weapons","url":"https://alnk.to/2uMhqAV","secondaryUrl":"","active":true},{"id":7,"brand":"GunBroker.com","booths":["10354"],"codes":[],"offer":"Shop Gulf Group Weapons Listings","url":"https://www.gunbroker.com/all/search?includesellers=8156960","secondaryUrl":"","active":true},{"id":8,"brand":"Grip Control by BlackSteel USA","booths":[],"codes":[{"code":"GulfGW15","offer":"15% off your purchase"}],"offer":"","url":"https://blacksteelusa.com/","secondaryUrl":"","active":true},{"id":9,"brand":"VOTATU","booths":[],"codes":[{"code":"GGW","offer":"12% off"}],"offer":"","url":"https://www.votatu.com/?ref=ggw","secondaryUrl":"","active":true},{"id":10,"brand":"Tactician Fragrances","booths":[],"codes":[{"code":"GGW","offer":"10% off"}],"offer":"","url":"https://tacticianfragrances.com/collections/all","secondaryUrl":"","active":true},{"id":11,"brand":"Ozark Armament","booths":[],"codes":[{"code":"GGW","offer":"10% off"}],"offer":"","url":"https://ozarkarmament.com/","secondaryUrl":"","active":true},{"id":12,"brand":"Sling Steady","booths":[],"codes":[{"code":"GGW","offer":"10% off"}],"offer":"","url":"https://slingsteady.com/pages/shooting-rest","secondaryUrl":"","active":true},{"id":13,"brand":"McLean Corp","booths":[],"codes":[{"code":"GRYNBAUM5","offer":"5% off"}],"offer":"","url":"https://mcleansling.com/","secondaryUrl":"","active":true}]}
+{
+  "deals": [
+    {
+      "id": 2,
+      "brand": "Bucks Holsters",
+      "booths": [
+        "42737"
+      ],
+      "codes": [
+        {
+          "code": "GGW",
+          "offer": "10% off Custom Kydex Holsters"
+        }
+      ],
+      "offer": "",
+      "url": "https://bucksholsters.com/",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 3,
+      "brand": "Eberlestock",
+      "booths": [
+        "73017"
+      ],
+      "codes": [
+        {
+          "code": "GGW",
+          "offer": "10% off"
+        }
+      ],
+      "offer": "",
+      "url": "https://eberlestock.com/GGW",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 4,
+      "brand": "Olight",
+      "booths": [
+        "42531"
+      ],
+      "codes": [],
+      "offer": "Exclusive GGW Olight Links (ArkPro Series & PLX / PLX GL)",
+      "url": "https://www.olight.com/s/R50D3M",
+      "secondaryUrl": "https://www.olight.com/s/QMTHPK",
+      "active": true
+    },
+    {
+      "id": 5,
+      "brand": "Silencer Shop",
+      "booths": [
+        "13215",
+        "13414"
+      ],
+      "codes": [],
+      "offer": "Gulf Group Weapons Silencer Shop Portal",
+      "url": "https://www.silencershop.com/GulfGroupWeapons",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 6,
+      "brand": "Guns.com",
+      "booths": [
+        "14935"
+      ],
+      "codes": [],
+      "offer": "Shop New & Used via Gulf Group Weapons",
+      "url": "https://alnk.to/2uMhqAV",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 7,
+      "brand": "GunBroker.com",
+      "booths": [
+        "10354"
+      ],
+      "codes": [],
+      "offer": "Shop Gulf Group Weapons Listings",
+      "url": "https://www.gunbroker.com/all/search?includesellers=8156960",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 8,
+      "brand": "Grip Control by BlackSteel USA",
+      "booths": [],
+      "codes": [
+        {
+          "code": "GulfGW15",
+          "offer": "15% off your purchase"
+        }
+      ],
+      "offer": "",
+      "url": "https://blacksteelusa.com/",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 9,
+      "brand": "VOTATU",
+      "booths": [],
+      "codes": [
+        {
+          "code": "GGW",
+          "offer": "12% off"
+        }
+      ],
+      "offer": "",
+      "url": "https://www.votatu.com/?ref=ggw",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 10,
+      "brand": "Tactician Fragrances",
+      "booths": [],
+      "codes": [
+        {
+          "code": "GGW",
+          "offer": "10% off"
+        }
+      ],
+      "offer": "",
+      "url": "https://tacticianfragrances.com/collections/all",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 11,
+      "brand": "Ozark Armament",
+      "booths": [],
+      "codes": [
+        {
+          "code": "GGW",
+          "offer": "10% off"
+        }
+      ],
+      "offer": "",
+      "url": "https://ozarkarmament.com/",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 12,
+      "brand": "Sling Steady",
+      "booths": [],
+      "codes": [
+        {
+          "code": "GGW",
+          "offer": "10% off"
+        }
+      ],
+      "offer": "",
+      "url": "https://slingsteady.com/pages/shooting-rest",
+      "secondaryUrl": "",
+      "active": true
+    },
+    {
+      "id": 13,
+      "brand": "McLean Corp",
+      "booths": [],
+      "codes": [
+        {
+          "code": "GRYNBAUM5",
+          "offer": "5% off"
+        }
+      ],
+      "offer": "",
+      "url": "https://mcleansling.com/",
+      "secondaryUrl": "",
+      "active": true
+    }
+  ]
+}

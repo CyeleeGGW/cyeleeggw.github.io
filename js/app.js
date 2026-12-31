@@ -18,16 +18,63 @@ let start = null, destination = null, route = null, selected = null, routeLeg = 
 let mode = "select";
 let category = null;
 let ready = false;
-let deals = [], feed = [], eventsSchedule = null, eventDayFilter = "all", eventQuery = "";
+let deals = [], feed = [], eventsSchedule = null, eventDayFilter = "", eventQuery = "";
+let geoWatchId = null;
+function defaultEventDay(evs) {
+  const days = [];
+  for (const ev of evs || []) { if (!days.includes(ev.date)) days.push(ev.date); }
+  if (!days.length) return "all";
+  const now = new Date();
+  const iso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+  return days.includes(iso) ? iso : days[0];
+}
 const canvas = $("canvas"), ctx = canvas.getContext("2d"), map = $("map");
 let view = { scale: 1, x: 0, y: 0 };
 let frame = 0;
+
+const ACRONYM_STOP = new Set(["inc","llc","co","corp","corporation","ltd","limited","lp","llp","the","and","of","by","for","usa","us","intl","international","group","industries","company","brands"]);
+const MANUAL_ALIASES = [
+  [/^united gunworks$/i, ["ugw"]],
+  [/^sig sauer/i, ["sig"]],
+  [/^smith\s*&\s*wesson/i, ["s&w","sw"]],
+  [/^fn$/i, ["fn","fn america"]],
+  [/^cz[\s-]/i, ["cz"]],
+  [/^heckler\s*&\s*koch/i, ["h&k","hk"]],
+  [/\bb\s*&\s*t\b/i, ["b&t","bt"]],
+  [/^lwrc\b/i, ["lwrc"]],
+  [/^palmetto state armory/i, ["psa"]],
+  [/\buscca\b/i, ["uscca"]],
+  [/^nssf\b/i, ["nssf"]]
+];
+function buildAcronyms(name, aliases) {
+  const set = new Set();
+  const raw = String(name || "");
+  for (const [re, list] of MANUAL_ALIASES) {
+    if (re.test(raw)) for (const a of list) set.add(norm(a));
+  }
+  const words = raw.replace(/[&/\-]+/g, " ").replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/).filter(Boolean);
+  const sig = words.filter(w => !ACRONYM_STOP.has(w.toLowerCase()));
+  if (sig.length >= 2 && sig.length <= 6) {
+    set.add(sig.map(w => w[0].toLowerCase()).join(""));
+  }
+  if (words.length >= 2 && words.length <= 6 && words.length !== sig.length) {
+    const allInit = words.map(w => w[0].toLowerCase()).join("");
+    if (allInit.length >= 2) set.add(allInit);
+  }
+  for (const al of aliases || []) {
+    const na = norm(al);
+    if (na && na.length <= 6 && !na.includes(" ")) set.add(na);
+  }
+  set.delete("");
+  return [...set];
+}
 function add(p) {
   p.category = p.category || "booth";
   p.aliases = p.aliases || [];
+  p.acronyms = buildAcronyms(p.name, p.aliases);
   const a = areas.get(p.areaId);
   p.hall = a ? a.name : "";
-  p.search = (p.name + " " + (p.booth || "") + " " + p.aliases.join(" ") + " " + p.hall + " " + p.category + " " + (p.keywords || "")).toLowerCase();
+  p.search = (p.name + " " + (p.booth || "") + " " + p.aliases.join(" ") + " " + p.acronyms.join(" ") + " " + p.hall + " " + p.category + " " + (p.keywords || "")).toLowerCase();
   places.set(p.id, p);
   return p;
 }
@@ -142,6 +189,7 @@ function editClose(a,b){
 function search(query,limit=12){
   const raw=String(query||"").trim().toLowerCase().replace(/^#/,"").replace(/^booth\s+/,"");
   const q=norm(raw);
+  const compact=raw.replace(/[^a-z0-9]/g,"");
   if(!q){
     const nearby=places.get(gate[activeArea].id);
     return allPlaces.filter(p=>p.category!=="booth"&&p.category!=="hall"&&p.areaId===activeArea)
@@ -151,7 +199,8 @@ function search(query,limit=12){
   const results=[];
   const seen=new Set();
   for(const p of allPlaces){
-    if(!terms.every(t=>p.search.includes(t)||norm(p.search).includes(t)))continue;
+    const acrHit=compact.length>=2&&p.acronyms&&p.acronyms.some(a=>a===compact||a===q);
+    if(!acrHit&&!terms.every(t=>p.search.includes(t)||norm(p.search).includes(t)))continue;
     const key=(p.booth||p.id)+"|"+p.areaId+"|"+p.name.toLowerCase();
     if(seen.has(key))continue;
     seen.add(key);
@@ -159,6 +208,7 @@ function search(query,limit=12){
     let score=10;
     if(b===raw||b===q)score=0;
     else if(n===raw||norm(n)===q)score=1;
+    else if(acrHit)score=1.5;
     else if(n.startsWith(raw)||norm(n).startsWith(q))score=2;
     else if(p.aliases.some(a=>a.toLowerCase().startsWith(raw)||norm(a).startsWith(q)))score=3;
     else if(n.includes(raw)||norm(n).includes(q))score=4;
@@ -188,6 +238,49 @@ function categoryName(c){
   return ({booth:"Exhibitor booth",entrance:"Entrance / landmark",hall:"Hall / floor",event:"Event / exhibit",food:"Food",restroom:"Restrooms",amenity:"Amenity",custom:"Selected location"})[c]||"";
 }
 
+
+function encodePlace(p){
+  if(!p)return "";
+  if(p.booth&&p.category==="booth")return String(p.booth);
+  return String(p.id||"");
+}
+function resolvePlaceParam(val){
+  const s=String(val||"").trim();
+  if(!s)return null;
+  if(boothPlaces.has(s.toUpperCase()))return boothPlaces.get(s.toUpperCase());
+  if(places.has(s))return places.get(s);
+  return null;
+}
+function focusPlace(p){
+  if(!p||!areas.has(p.areaId))return;
+  activeArea=p.areaId;
+  syncFloors();
+  const pad=260;
+  fitBounds({x0:p.x-pad,x1:p.x+pad,y0:p.y-pad,y1:p.y+pad});
+}
+function syncMobileRouteBar(){
+  let bar=document.getElementById("mobile-route-bar");
+  if(!bar&&map&&map.parentNode){
+    bar=document.createElement("div");
+    bar.id="mobile-route-bar";
+    bar.className="mobile-route-bar";
+    bar.hidden=true;
+    map.insertAdjacentElement("afterend",bar);
+  }
+  if(!bar)return;
+  if(!route){bar.hidden=true;bar.innerHTML="";return;}
+  const {feet,minutes}=route;
+  const distText=(minutes?"About "+minutes+(minutes===1?" min":" mins"):"Here")+" · "+feetText(feet);
+  bar.innerHTML='<div class="mrb-info"><strong>'+esc(label(destination))+'</strong><span>'+esc(distText)+'</span></div><button type="button" id="mrb-steps">View steps</button>';
+  bar.hidden=false;
+  const btn=document.getElementById("mrb-steps");
+  if(btn)btn.onclick=()=>{$("directions").hidden=false;$("browse").hidden=true;$("directions").scrollIntoView({behavior:"smooth",block:"start"});};
+}
+function revealRouteOnMobile(){
+  if(!route||window.innerWidth>980)return;
+  const stage=document.querySelector("#cyelee-ggw-map-root .stage")||map;
+  stage.scrollIntoView({behavior:"smooth",block:"start"});
+}
 function calculate(syncInputs = true){
   if(!ready)return;
   if(syncInputs){
@@ -199,7 +292,7 @@ function calculate(syncInputs = true){
     $("directions").hidden=true;
     $("browse").hidden=false;
     $("status").textContent=!start?(destination?"Choose where you are standing to draw your route.":"Choose your starting point or tap a location on the map."):"Now choose a destination or tap the map.";
-    draw();return;
+    syncMobileRouteBar();draw();return;
   }
   try{
     route=planRoute(areas,start,destination);
@@ -213,6 +306,7 @@ function calculate(syncInputs = true){
     $("steps").innerHTML=steps.map(s=>'<li><button type="button" data-leg="'+s.leg+'" class="'+(s.transition?"transition":"")+'">'+esc(s.text)+'</button></li>').join("");
     $("status").textContent="";
     showLeg(0,true);
+    syncMobileRouteBar();
   }catch(err){
     console.error(err);
     $("directions").hidden=true;
@@ -232,18 +326,17 @@ function clearSavedState(){
 function setStart(p){
   start=p;selected=null;$("selected").hidden=true;
   setMode("select");closeResults();
-  if(!destination){activeArea=p.areaId;fit();}
+  if(!destination){focusPlace(p);}
   calculate();
+  if(route)revealRouteOnMobile();
 }
 function setDestination(p){
   category=null;renderCategories();
   destination=p;selected=null;$("selected").hidden=true;
   setMode("select");closeResults();
-  if(!start){activeArea=p.areaId;fit();}
+  if(!start){focusPlace(p);}
   calculate();
-  if(route&&window.innerWidth<=850){
-    map.scrollIntoView({behavior:"smooth",block:"center"});
-  }
+  if(route)revealRouteOnMobile();
 }
 function setMode(m){
   mode=m;
@@ -334,10 +427,7 @@ function resolveEventPlace(placeId){
 function renderCategories(){
   $("categories").innerHTML=categories.map(c=>'<button type="button" data-category="'+c[0]+'" aria-pressed="'+(category===c[0])+'">'+esc(c[1])+'</button>').join("");
 }
-function renderEventsSchedule(){
-  const evs=(eventsSchedule&&eventsSchedule.events)||[];
-  const days=[];
-  for(const ev of evs){if(!days.some(d=>d.date===ev.date))days.push({date:ev.date,day:ev.day,shortDay:ev.shortDay});}
+function renderEventCardsHtml(evs){
   const q=eventQuery.trim().toLowerCase();
   const filtered=evs.filter(ev=>{
     if(eventDayFilter!=="all"&&ev.date!==eventDayFilter)return false;
@@ -345,40 +435,54 @@ function renderEventsSchedule(){
     const hay=(ev.title+" "+ev.day+" "+ev.time+" "+ev.location+" "+ev.venue+" "+ev.category+" "+(ev.note||"")).toLowerCase();
     return q.split(/\s+/).every(t=>hay.includes(t));
   });
+  if(!filtered.length){
+    const anyAll=q&&eventDayFilter!=="all"&&evs.some(ev=>{
+      const hay=(ev.title+" "+ev.day+" "+ev.time+" "+ev.location+" "+ev.venue+" "+ev.category+" "+(ev.note||"")).toLowerCase();
+      return q.split(/\s+/).every(t=>hay.includes(t));
+    });
+    return '<p class="empty">No scheduled events match your filter for this day.'+(anyAll?' <button type="button" class="text-button" data-ev-day="all">Search all days</button>':"")+'</p>';
+  }
   const byDay=new Map();
   for(const ev of filtered){
     if(!byDay.has(ev.day))byDay.set(ev.day,[]);
     byDay.get(ev.day).push(ev);
   }
-  const dayChips='<div class="event-days" role="group" aria-label="Filter events by day">'+
-    '<button type="button" data-ev-day="all" class="'+(eventDayFilter==="all"?"active":"")+'" aria-pressed="'+(eventDayFilter==="all")+'">All days</button>'+
-    days.map(d=>'<button type="button" data-ev-day="'+esc(d.date)+'" class="'+(eventDayFilter===d.date?"active":"")+'" aria-pressed="'+(eventDayFilter===d.date)+'">'+esc(d.shortDay)+'</button>').join("")+
-  '</div>';
-  const searchBar='<div class="event-search-wrap"><label class="sr-only" for="event-search">Search events</label><input id="event-search" type="search" autocomplete="off" placeholder="Search events, days, or venues…" value="'+esc(eventQuery)+'"></div>';
   let body="";
-  if(!filtered.length){
-    body='<p class="empty">No scheduled events match your filter.</p>';
-  }else{
-    for(const [dayName,items] of byDay){
-      body+='<div class="event-day-group"><h3 class="event-day-title">'+esc(dayName)+'</h3>';
-      for(const ev of items){
-        const target=resolveEventPlace(ev.placeId);
-        body+='<article class="event-card">'+
-          '<div class="event-meta"><span class="event-time">'+esc(ev.time)+'</span><span class="event-cat">'+esc(ev.category)+'</span></div>'+
-          '<strong>'+esc(ev.title)+'</strong>'+
-          '<span class="event-loc">'+esc(ev.location)+' · '+esc(ev.venue)+'</span>'+
-          (ev.note?'<span class="event-note">'+esc(ev.note)+'</span>':"")+
-          (target?'<div class="event-actions"><button type="button" class="event-dir" data-go="'+esc(target.id)+'">Get directions</button><button type="button" class="browse-start" data-start="'+esc(target.id)+'" aria-label="Start at '+esc(ev.title)+'">Start here</button></div>':
-            '<span class="event-unmapped">Off-site or room not on indoor floor plan</span>')+
-        '</article>';
-      }
-      body+='</div>';
+  for(const [dayName,items] of byDay){
+    body+='<div class="event-day-group"><h3 class="event-day-title">'+esc(dayName)+'</h3>';
+    for(const ev of items){
+      const target=resolveEventPlace(ev.placeId);
+      body+='<article class="event-card">'+
+        '<div class="event-meta"><span class="event-time">'+esc(ev.time)+'</span><span class="event-cat">'+esc(ev.category)+'</span></div>'+
+        '<strong>'+esc(ev.title)+'</strong>'+
+        '<span class="event-loc">'+esc(ev.location)+' · '+esc(ev.venue)+'</span>'+
+        (ev.note?'<span class="event-note">'+esc(ev.note)+'</span>':"")+
+        (target?'<div class="event-actions"><button type="button" class="event-dir" data-go="'+esc(target.id)+'">Get directions</button><button type="button" class="browse-start" data-start="'+esc(target.id)+'" aria-label="Start at '+esc(ev.title)+'">Start here</button></div>':
+          '<span class="event-unmapped">Off-site or room not on indoor floor plan</span>')+
+      '</article>';
     }
+    body+='</div>';
   }
+  return body;
+}
+function renderEventsSchedule(){
+  const evs=(eventsSchedule&&eventsSchedule.events)||[];
+  const days=[];
+  for(const ev of evs){if(!days.some(d=>d.date===ev.date))days.push({date:ev.date,day:ev.day,shortDay:ev.shortDay});}
+  if(!eventDayFilter)eventDayFilter=defaultEventDay(evs);
+  const daySelect='<div class="event-day-bar"><label for="event-day-select">Date:</label><select id="event-day-select" aria-label="Filter events by date">'+
+    days.map(d=>'<option value="'+esc(d.date)+'"'+(eventDayFilter===d.date?' selected':'')+'>'+esc(d.day)+'</option>').join("")+
+    '<option value="all"'+(eventDayFilter==="all"?' selected':'')+'>All days ('+evs.length+' events)</option>'+
+  '</select></div>';
+  const dayChips='<div class="event-days" role="group" aria-label="Filter events by day">'+
+    days.map(d=>'<button type="button" data-ev-day="'+esc(d.date)+'" class="'+(eventDayFilter===d.date?"active":"")+'" aria-pressed="'+(eventDayFilter===d.date)+'">'+esc(d.shortDay)+'</button>').join("")+
+    '<button type="button" data-ev-day="all" class="'+(eventDayFilter==="all"?"active":"")+'" aria-pressed="'+(eventDayFilter==="all")+'">All days</button>'+
+  '</div>';
+  const searchBar='<div class="event-search-wrap"><label class="sr-only" for="event-search">Search events</label><input id="event-search" type="search" autocomplete="off" placeholder="Search events, times, or venues…" value="'+esc(eventQuery)+'"></div>';
   const srcUrl=(eventsSchedule&&/^https:\/\//.test(eventsSchedule.source||""))?eventsSchedule.source:"https://shotshow.org/schedule/";
   const updated=(eventsSchedule&&eventsSchedule.lastUpdated)||"December 30, 2026";
   const cite='<p class="event-source">Source: <a href="'+esc(srcUrl)+'" target="_blank" rel="noopener noreferrer">Official SHOT Show 2027 Schedule</a> · Last updated: '+esc(updated)+'</p>';
-  return (route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+searchBar+dayChips+body+cite;
+  return (route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+searchBar+daySelect+dayChips+'<div id="event-results-body">'+renderEventCardsHtml(evs)+'</div>'+cite;
 }
 function browse(c,initial=false){
   if(!ready)return;
@@ -389,14 +493,6 @@ function browse(c,initial=false){
   if(c==="event"){
     $("browse-note").textContent="Official SHOT Show 2027 schedule grouped by day. Events with mapped floor locations include walking directions.";
     $("browse-list").innerHTML=renderEventsSchedule();
-    const es=$("event-search");
-    if(es)es.addEventListener("input",()=>{
-      eventQuery=es.value;
-      const pos=es.selectionStart;
-      $("browse-list").innerHTML=renderEventsSchedule();
-      const es2=$("event-search");
-      if(es2){es2.focus();try{es2.setSelectionRange(pos,pos);}catch{}}
-    });
     if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
     return;
   }
@@ -424,6 +520,19 @@ $("browse-list").addEventListener("click",e=>{
  else if(st)setStart(places.get(st.dataset.start));
  else if(e.target.closest("[data-ev-day]")){eventDayFilter=e.target.closest("[data-ev-day]").dataset.evDay;browse("event",true);}
  else if(e.target.closest("#back-route")){$("browse").hidden=true;$("directions").hidden=false;}
+});
+$("browse-list").addEventListener("input",e=>{
+  if(e.target&&e.target.id==="event-search"){
+    eventQuery=e.target.value;
+    const body=$("event-results-body");
+    if(body)body.innerHTML=renderEventCardsHtml((eventsSchedule&&eventsSchedule.events)||[]);
+  }
+});
+$("browse-list").addEventListener("change",e=>{
+  if(e.target&&e.target.id==="event-day-select"){
+    eventDayFilter=e.target.value;
+    browse("event",true);
+  }
 });
 
 function sizeMap(){
@@ -688,9 +797,34 @@ $("swap").onclick=()=>{
  if(!start||!destination){toast("Choose both a starting point and a destination to swap them.");return;}
  [start,destination]=[destination,start];closeResults();calculate();
 };
-$("clear").onclick=()=>{
- start=null;destination=null;route=null;selected=null;$("selected").hidden=true;category=null;clearSavedState();renderCategories();calculate();fit();
-};
+function clearAll(){
+  start=null;destination=null;route=null;selected=null;routeLeg=0;category=null;
+  $("selected").hidden=true;$("selected").innerHTML="";
+  $("start").value="";$("destination").value="";
+  closeResults();
+  $("start-results").innerHTML="";$("destination-results").innerHTML="";
+  $("legs").innerHTML="";$("steps").innerHTML="";
+  $("directions-title").textContent="";$("summary").textContent="";
+  $("directions").hidden=true;
+  $("location-hint").hidden=true;$("location-hint").innerHTML="";
+  $("locate").disabled=false;
+  if(geoWatchId!==null&&navigator.geolocation){try{navigator.geolocation.clearWatch(geoWatchId);}catch{}geoWatchId=null;}
+  setMode("select");
+  clearSavedState();
+  try{
+    const u=new URL(location.href);
+    if(u.searchParams.has("booth")||u.searchParams.has("from")||u.searchParams.has("to")){
+      u.searchParams.delete("booth");u.searchParams.delete("from");u.searchParams.delete("to");
+      history.replaceState(null,"",u.pathname+(u.search?u.search:"")+u.hash);
+    }
+  }catch{}
+  renderCategories();
+  syncMobileRouteBar();
+  calculate(true);
+  browse("entrance",true);
+  fit();
+}
+$("clear").onclick=clearAll;
 $("directions").addEventListener("click",e=>{
  const b=e.target.closest("[data-leg]");if(b)showLeg(Number(b.dataset.leg));
 });
@@ -701,6 +835,24 @@ function meters(lat1,lon1,lat2,lon2){
  const h=Math.sin(dlat/2)**2+Math.cos(lat1*rad)*Math.cos(lat2*rad)*Math.sin(dlon/2)**2;
  return 6371000*2*Math.atan2(Math.sqrt(h),Math.sqrt(1-h));
 }
+const VENETIAN_VENUE = { name:"the Venetian Expo", areaId:1, lat:36.12167, lng:-115.16583, minLat:36.1200, maxLat:36.1236, minLng:-115.1682, maxLng:-115.1625 };
+const CAESARS_VENUE  = { name:"Caesars Forum",     areaId:3, lat:36.11861, lng:-115.16639, minLat:36.1170, maxLat:36.1197, minLng:-115.1678, maxLng:-115.1642 };
+function inBounds(lat,lng,b){return lat>=b.minLat&&lat<=b.maxLat&&lng>=b.minLng&&lng<=b.maxLng;}
+function detectVenue(latitude,longitude,accuracy=30){
+  const inV=inBounds(latitude,longitude,VENETIAN_VENUE);
+  const inC=inBounds(latitude,longitude,CAESARS_VENUE);
+  const vDist=meters(latitude,longitude,VENETIAN_VENUE.lat,VENETIAN_VENUE.lng);
+  const cDist=meters(latitude,longitude,CAESARS_VENUE.lat,CAESARS_VENUE.lng);
+  if(Math.min(vDist,cDist)>2500)return {status:"far",vDist,cDist};
+  const lowAcc=typeof accuracy==="number"&&accuracy>150;
+  const borderline=!inV&&!inC&&Math.abs(vDist-cDist)<120;
+  if(lowAcc||borderline||(inV&&inC)){
+    return {status:"ambiguous",nearestAreaId:vDist<=cDist?1:3,vDist,cDist,accuracy};
+  }
+  if(inV)return {status:"matched",areaId:1,inside:true,vDist,cDist,accuracy};
+  if(inC)return {status:"matched",areaId:3,inside:true,vDist,cDist,accuracy};
+  return {status:"matched",areaId:vDist<=cDist?1:3,inside:false,vDist,cDist,accuracy};
+}
 $("locate").onclick=()=>{
  const box=$("location-hint");box.hidden=false;
  if(!navigator.geolocation){box.textContent="Location is unavailable in this browser. Choose a booth or tap the map instead.";return;}
@@ -709,20 +861,31 @@ $("locate").onclick=()=>{
  navigator.geolocation.getCurrentPosition(pos=>{
    $("locate").disabled=false;
    const {latitude,longitude,accuracy}=pos.coords;
-   const v=meters(latitude,longitude,36.1325,-115.1535);
-   const c=meters(latitude,longitude,36.1243,-115.1738);
-   if(Math.min(v,c)>2500){
+   const det=detectVenue(latitude,longitude,accuracy);
+   if(det.status==="far"){
      box.textContent="Your location appears to be away from the show venues. Choose your starting point manually or tap the map.";
      return;
    }
-   const id=c<v?3:1;
-   const p=places.get(gate[id].id);
-   box.innerHTML='<p>Your location suggests you are near '+(c<v?"Caesars Forum":"the Venetian Expo")+' (accuracy about '+Math.round(accuracy*3.281)+' ft). GPS cannot reliably identify your indoor position.</p><button type="button" id="use-hint">Start at '+esc(p.name)+'</button>';
-   $("use-hint").onclick=()=>{box.hidden=true;setStart(p);};
+   const venPlace=places.get(gate[1].id);
+   const caePlace=places.get(gate[3].id);
+   const accFt=Math.round((accuracy||0)*3.281);
+   if(det.status==="ambiguous"){
+     box.innerHTML='<p>Your GPS signal is near the Venetian Expo / Caesars Forum campus (accuracy about '+accFt+' ft), so we can’t be sure which hall you’re in. Confirm your venue:</p><div class="geo-actions"><button type="button" id="use-ven">Venetian Expo — '+esc(venPlace.name)+'</button><button type="button" id="use-cae" class="secondary">Caesars Forum — '+esc(caePlace.name)+'</button></div>';
+     $("use-ven").onclick=()=>{box.hidden=true;setStart(venPlace);};
+     $("use-cae").onclick=()=>{box.hidden=true;setStart(caePlace);};
+     return;
+   }
+   const primary=det.areaId===1?venPlace:caePlace;
+   const other=det.areaId===1?caePlace:venPlace;
+   const primaryName=det.areaId===1?"the Venetian Expo":"Caesars Forum";
+   const otherName=det.areaId===1?"Caesars Forum":"Venetian Expo";
+   box.innerHTML='<p>Your location '+(det.inside?"is inside ":"suggests you are near ")+primaryName+' (accuracy about '+accFt+' ft). GPS cannot reliably identify your indoor floor or aisle.</p><div class="geo-actions"><button type="button" id="use-hint">Start at '+esc(primary.name)+'</button><button type="button" id="use-other" class="secondary">Switch to '+otherName+'</button></div>';
+   $("use-hint").onclick=()=>{box.hidden=true;setStart(primary);};
+   $("use-other").onclick=()=>{box.hidden=true;setStart(other);};
  },err=>{
    $("locate").disabled=false;
    box.textContent=err.code===1?"Location permission was not granted. Choose a booth or tap the map instead.":"Could not determine your location. Choose a booth or tap the map instead.";
- },{enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+ },{enableHighAccuracy:true,timeout:10000,maximumAge:30000});
 };
 
 let toastTimer;
@@ -730,8 +893,24 @@ function toast(text){
  $("toast").textContent=text;$("toast").hidden=false;
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").hidden=true,3000);
 }
+function buildShareUrl(){
+  const base=PAGE;
+  if(start&&destination){
+    const fromVal=encodePlace(start), toVal=encodePlace(destination);
+    if(fromVal&&toVal)return base+"?from="+encodeURIComponent(fromVal)+"&to="+encodeURIComponent(toVal);
+  }
+  if(destination){
+    if(destination.booth)return base+"?booth="+encodeURIComponent(destination.booth);
+    if(destination.id)return base+"?to="+encodeURIComponent(destination.id);
+  }
+  if(start){
+    const fromVal=encodePlace(start);
+    if(fromVal)return base+"?from="+encodeURIComponent(fromVal);
+  }
+  return base;
+}
 $("share").onclick=async()=>{
- const url=destination&&destination.booth?PAGE+"?booth="+encodeURIComponent(destination.booth):PAGE;
+ const url=buildShareUrl();
  try{
    if(navigator.share)await navigator.share({title:"Cyelee & GGW Interactive SHOT Show Map",url});
    else{await navigator.clipboard.writeText(url);toast("Link copied.");}
@@ -744,7 +923,8 @@ function dialog(title,html){
  $("info-dialog").showModal();
 }
 $("deals-open").onclick=()=>{
- dialog("Partner deals",deals.length?deals.filter(d=>d.active!==false).map(d=>{
+ const visibleDeals=deals.filter(d=>d.active!==false&&((d.codes&&d.codes.length)||String(d.offer||"").trim()));
+ dialog("Partner deals",visibleDeals.length?visibleDeals.map(d=>{
    const booth=(d.booths||[]).find(b=>boothPlaces.has(String(b).toUpperCase()));
    return '<article class="deal"><h3>'+esc(d.brand)+'</h3><p>'+(d.codes||[]).map(c=>'<strong>'+esc(c.code)+'</strong> — '+esc(c.offer)).join("<br>")+(d.offer?'<br>'+esc(d.offer):"")+'</p><div class="deal-actions">'+
    (booth?'<button type="button" data-deal="'+esc(booth)+'">Directions to booth '+esc(booth)+'</button>':"")+
@@ -768,6 +948,31 @@ async function load(key){
  if(!r.ok)throw new Error("Unable to load "+key+" ("+r.status+")");
  return r.json();
 }
+function applyUrlParams(){
+  const params=new URLSearchParams(location.search);
+  const fromParam=params.get("from");
+  const toParam=params.get("to")||params.get("booth");
+  const fromPlace=fromParam?resolvePlaceParam(fromParam):null;
+  const toPlace=toParam?resolvePlaceParam(toParam):null;
+  if(fromPlace)start=fromPlace;
+  if(toPlace)destination=toPlace;
+  if(start&&destination){
+    calculate();
+    if(route){$("browse").hidden=true;$("directions").hidden=false;}
+    return true;
+  }
+  if(destination){
+    calculate();
+    focusPlace(destination);
+    return true;
+  }
+  if(start){
+    calculate();
+    focusPlace(start);
+    return true;
+  }
+  return false;
+}
 async function init(){
  try{
    const [floor,ex]=await Promise.all([load("data/floorplan.json"),load("data/exhibitors.json")]);
@@ -775,12 +980,12 @@ async function init(){
    ready=true;
    sizeMap();renderCategories();fit();
    clearSavedState();
-   const params=new URLSearchParams(location.search);
-   const booth=params.get("booth");
-   if(booth&&boothPlaces.has(booth.toUpperCase()))destination=boothPlaces.get(booth.toUpperCase());
-   calculate();
+   const hadParams=applyUrlParams();
+   if(!hadParams)calculate();
    browse("entrance",true);
    if(route){$("browse").hidden=true;$("directions").hidden=false;}
+   else if(destination){focusPlace(destination);}
+   else if(start){focusPlace(start);}
    document.body.dataset.ready="true";
    const extras=await Promise.allSettled([load("data/deals.json"),load("data/feed.json"),load("data/events.json")]);
    if(extras[0].status==="fulfilled")deals=extras[0].value.deals||[];
@@ -799,15 +1004,18 @@ new ResizeObserver(()=>{
  const size=map.clientWidth+"x"+map.clientHeight;
  if(size===lastSize)return;
  lastSize=size;sizeMap();
- if(ready){if(route)showLeg(routeLeg);else fit();}
+ if(ready){if(route)showLeg(routeLeg);else if(destination)focusPlace(destination);else if(start)focusPlace(start);else fit();}
 }).observe(map);
 init();
 
 window.cyeleeMap = {
- get state(){return {ready,start,destination,route,activeArea,view};},
+ get state(){return {ready,start,destination,route,activeArea,view,eventDayFilter};},
  search,
+ detectVenue,
+ buildShareUrl,
+ clearAll,
  get places(){return allPlaces;}
 };
 
 window.addEventListener("orientationchange",()=>{setTimeout(()=>{if(ready){sizeMap();draw();}},150);});
-window.addEventListener("popstate",()=>{if(!ready)return;const b=new URLSearchParams(location.search).get("booth");if(b&&boothPlaces.has(b.toUpperCase()))setDestination(boothPlaces.get(b.toUpperCase()));});
+window.addEventListener("popstate",()=>{if(!ready)return;start=null;destination=null;route=null;if(!applyUrlParams()){clearAll();}});

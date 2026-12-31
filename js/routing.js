@@ -1,6 +1,9 @@
 
 const CELL = 12;
 
+export const areaLevel = { 1: 1, 2: 2, 3: 1, 4: 5, 7: 5 };
+export const areaBuilding = { 1: "venetian", 2: "venetian", 3: "caesars", 4: "venetian", 7: "venetian" };
+
 export const shortNames = {
   1: "Venetian Level 1",
   2: "Venetian Level 2",
@@ -221,8 +224,8 @@ export function transitions(areas, a, b) {
 
   function venetianTo(target) {
     if (current === target) return;
-    // Both area 4 (Supplier Showcase) and area 7 (Supplier Showcase Reloaded) are on Venetian Level 5 (Palazzo Ballroom).
-    if ((current === 4 && target === 7) || (current === 7 && target === 4)) {
+    // Never emit elevator/escalator steps between areas on the same building & level (e.g. Level 5 Showcase area 4 <-> Level 5 Reloaded area 7).
+    if (areaBuilding[current] === areaBuilding[target] && areaLevel[current] === areaLevel[target]) {
       const fromArea = areas.get(current);
       const toArea = areas.get(target);
       legs.push({

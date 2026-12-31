@@ -1119,9 +1119,43 @@ $("dialog-close").onclick=()=>$("info-dialog").close();
 $("info-dialog").addEventListener("click",e=>{if(e.target===$("info-dialog"))$("info-dialog").close();});
 
 async function load(key){
- const r=await fetch(assets[key]);
- if(!r.ok)throw new Error("Unable to load "+key+" ("+r.status+")");
- return r.json();
+ const url=new URL(assets[key],document.baseURI).href;
+ const readCache=async()=>{
+   if(!("caches" in window))return null;
+   try{
+     const names=(await caches.keys()).filter(n=>n.startsWith("cyelee-ggw-shot-map-"));
+     names.sort((a,b)=>(parseInt(b.split("v").pop(),10)||0)-(parseInt(a.split("v").pop(),10)||0));
+     for(const name of names){
+       const hit=await (await caches.open(name)).match(url,{ignoreSearch:true});
+       if(hit&&hit.ok){try{return {value:await hit.json()};}catch(_){}}
+     }
+   }catch(_){}
+   return null;
+ };
+ const sameOrigin=new URL(url).origin===location.origin;
+ if(sameOrigin&&!navigator.onLine){
+   const cached=await readCache();
+   if(cached)return cached.value;
+ }
+ const network=(async()=>{
+   const r=await fetch(assets[key]);
+   if(!r.ok)throw new Error("Unable to load "+key+" ("+r.status+")");
+   return r.json();
+ })();
+ try{
+   if(!sameOrigin)return await network;
+   let timer;
+   const timeout=new Promise(resolve=>{timer=setTimeout(()=>resolve({timedOut:true}),4000);});
+   const result=await Promise.race([network.then(value=>({value})),timeout]);
+   clearTimeout(timer);
+   if(!result.timedOut)return result.value;
+   const cached=await readCache();
+   return cached?cached.value:await network;
+ }catch(err){
+   const cached=await readCache();
+   if(cached)return cached.value;
+   throw err;
+ }
 }
 function applyUrlParams(){
   const params=new URLSearchParams(location.search);

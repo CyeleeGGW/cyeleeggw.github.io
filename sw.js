@@ -1,7 +1,7 @@
 /* Cyelee & GGW SHOT Show Map - offline service worker.
    Precaches shell, scripts, styles, fonts, icons, and all show data so the map works offline across reloads.
    Bump CACHE_VERSION whenever files change. */
-const CACHE_VERSION = "v11";
+const CACHE_VERSION = "v12";
 const CACHE = "cyelee-ggw-shot-map-" + CACHE_VERSION;
 const PRECACHE = [
   "./",
@@ -38,85 +38,158 @@ const PRECACHE = [
   "./icons/icon-maskable-512.png",
   "./og.jpg"
 ];
+const SCOPE = new URL("./", self.location.href).href;
+const abs = rel => new URL(rel, SCOPE).href;
+const shellUrl = () => abs("./index.html");
+let repairing = null;
 
-function shellUrl() {
-  return new URL("./index.html", self.registration ? self.registration.scope : self.location.href).href;
+async function cleanResponse(res) {
+  if (!res || !res.redirected) return res;
+  return new Response(await res.blob(), {status:res.status,statusText:res.statusText,headers:res.headers});
+}
+async function valid(cache, url) {
+  const hit=await cache.match(url);
+  return !!hit && hit.ok;
+}
+async function save(cache,url,force) {
+  if(!force && await valid(cache,url))return true;
+  for(let attempt=0;attempt<3;attempt++){
+    try{
+      const res=await fetch(new Request(url,{cache:"reload"}));
+      if(res && res.ok && res.type!=="opaque"){
+        await cache.put(url,await cleanResponse(res));
+        return true;
+      }
+    }catch(_){}
+    if(attempt<2)await new Promise(r=>setTimeout(r,300*(attempt+1)));
+  }
+  return false;
+}
+async function status() {
+  const cache=await caches.open(CACHE);
+  const missing=[];
+  await Promise.all(PRECACHE.map(async rel=>{if(!await valid(cache,abs(rel)))missing.push(rel);}));
+  return {type:"OFFLINE_STATUS",version:CACHE_VERSION,complete:missing.length===0,missing:missing,total:PRECACHE.length};
+}
+async function notify() {
+  const s=await status();
+  const clients=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+  clients.forEach(c=>c.postMessage(s));
+  return s;
+}
+function repair(initial=false) {
+  if(repairing)return repairing;
+  repairing=(async()=>{
+    const cache=await caches.open(CACHE);
+    const queue=PRECACHE.map(abs);
+    const worker=async()=>{while(queue.length){const url=queue.shift();await save(cache,url,initial);}};
+    await Promise.all([worker(),worker(),worker(),worker(),worker(),worker()]);
+    return await status();
+  })().finally(()=>{repairing=null;});
+  return repairing;
 }
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then(async (cache) => {
-      await Promise.all(PRECACHE.map(async (rel) => {
-        const abs = new URL(rel, self.registration ? self.registration.scope : self.location.href).href;
-        try {
-          const res = await fetch(new Request(abs, { cache: "reload" }));
-          if (res && res.ok) await cache.put(abs, res);
-        } catch (_) {
-          // Ignore optional asset failures during install; core assets still cache
-        }
-      }));
-    }).then(() => self.skipWaiting())
-  );
+self.addEventListener("install",event=>{
+  event.waitUntil((async()=>{
+    await repair(true);
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k.startsWith("cyelee-ggw-shot-map-") && k !== CACHE).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+self.addEventListener("activate",event=>{
+  event.waitUntil((async()=>{
+    const s=await status();
+    // Preserve an older usable copy until the new cache is complete.
+    if(s.complete){
+      const keys=await caches.keys();
+      await Promise.all(keys.filter(k=>k.startsWith("cyelee-ggw-shot-map-")&&k!==CACHE).map(k=>caches.delete(k)));
+    }
+    await self.clients.claim();
+    await notify();
+  })());
 });
 
-self.addEventListener("message", (event) => {
-  if (event.data === "SKIP_WAITING") self.skipWaiting();
+self.addEventListener("message",event=>{
+  const data=event.data;
+  if(data==="SKIP_WAITING"){event.waitUntil(self.skipWaiting());return;}
+  if(data==="GET_OFFLINE_STATUS"||data==="REPAIR_OFFLINE"){
+    const task=(async()=>{
+      let s=await status();
+      const port=event.ports&&event.ports[0];
+      if(port)port.postMessage(s);
+      if(!s.complete&&data==="REPAIR_OFFLINE"){
+        s=await repair(false);
+        if(s.complete){
+          const keys=await caches.keys();
+          await Promise.all(keys.filter(k=>k.startsWith("cyelee-ggw-shot-map-")&&k!==CACHE).map(k=>caches.delete(k)));
+        }
+      }
+      await notify();
+    })();
+    event.waitUntil(task);
+  }
 });
 
-self.addEventListener("fetch", (event) => {
-  const req = event.request;
-  if (req.method !== "GET") return;
-  const url = new URL(req.url);
-  const isSameOrigin = url.origin === self.location.origin;
-  const isShopifyCdn = url.hostname === "cdn.shopify.com";
-  if (!isSameOrigin && !isShopifyCdn) return;
+async function findCached(req) {
+  const current=await caches.open(CACHE);
+  let hit=await current.match(req,{ignoreSearch:true});
+  if(hit)return hit;
+  const keys=(await caches.keys()).filter(k=>k.startsWith("cyelee-ggw-shot-map-")&&k!==CACHE).reverse();
+  for(const k of keys){
+    hit=await (await caches.open(k)).match(req,{ignoreSearch:true});
+    if(hit)return hit;
+  }
+  return null;
+}
 
-  // All page navigations (including /, /index.html, ?booth=, ?from=&to=): cache-first app shell so offline reloads always work.
-  if (req.mode === "navigate") {
-    event.respondWith(
-      caches.open(CACHE).then(async (cache) => {
-        const privacy = url.pathname.endsWith("/privacy.html");
-        const idx = privacy ? new URL("./privacy.html", self.registration ? self.registration.scope : self.location.href).href : shellUrl();
-        const cached = (await cache.match(idx)) || (privacy ? null : (await cache.match("./index.html"))) || (await cache.match(req, { ignoreSearch: true }));
-        if (cached) {
-          // Refresh shell in background when online
-          fetch(req).then((res) => { if (res && res.ok) cache.put(idx, res.clone()); }).catch(() => {});
-          return cached;
+self.addEventListener("fetch",event=>{
+  const req=event.request;
+  if(req.method!=="GET")return;
+  const url=new URL(req.url);
+  if(url.origin!==self.location.origin)return;
+
+  if(req.mode==="navigate"){
+    event.respondWith((async()=>{
+      const privacy=/\/privacy(?:\.html)?\/?$/.test(url.pathname);
+      try{
+        const cached=privacy
+          ? await findCached(new Request(abs("./privacy.html")))
+          : (await (await caches.open(CACHE)).match(shellUrl()))
+            || (await findCached(req))
+            || (await findCached(new Request(shellUrl())))
+            || (await findCached(new Request(abs("./"))));
+        if(cached)return cached;
+      }catch(_){}
+      try{
+        const res=await fetch(req);
+        if(res&&res.ok){
+          try{
+            const cache=await caches.open(CACHE);
+            await cache.put(privacy?abs("./privacy.html"):shellUrl(),await cleanResponse(res.clone()));
+          }catch(_){}
         }
-        try {
-          const res = await fetch(req);
-          if (res && res.ok) cache.put(idx, res.clone());
-          return res;
-        } catch (_) {
-          return new Response("Offline: map shell not cached yet.", { status: 503, headers: { "Content-Type": "text/plain" } });
-        }
-      })
-    );
+        return res;
+      }catch(_){
+        return new Response("The map has not been saved for offline use yet. Connect once and reopen the map.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
+      }
+    })());
     return;
   }
 
-  // Static & data assets: cache-first, fallback to network, cache on fetch.
-  event.respondWith(
-    caches.open(CACHE).then(async (cache) => {
-      const cached = (await cache.match(req, { ignoreSearch: true })) || (await cache.match(url.href));
-      if (cached) return cached;
-      try {
-        const res = await fetch(req);
-        if (res && res.ok && (res.type === "basic" || res.type === "cors")) {
-          cache.put(req, res.clone());
-        }
-        return res;
-      } catch (_) {
-        return new Response("", { status: 504 });
+  event.respondWith((async()=>{
+    try{const cached=await findCached(req);if(cached)return cached;}catch(_){}
+    try{
+      const res=await fetch(req);
+      if(res&&res.ok&&res.type!=="opaque"){
+        try{
+          const cache=await caches.open(CACHE);
+          const key=new URL(url.href);key.search="";
+          await cache.put(key.href,await cleanResponse(res.clone()));
+        }catch(_){}
       }
-    })
-  );
+      return res;
+    }catch(_){
+      return new Response("",{status:504});
+    }
+  })());
 });

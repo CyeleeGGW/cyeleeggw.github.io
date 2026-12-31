@@ -2,13 +2,87 @@
 (function () {
   "use strict";
 
-  // Register the service worker (HTTPS or localhost only).
-  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js", { scope: "./" }).then(function (reg) {
-        window.__shotMapSW = reg;
-      }).catch(function (err) { console.warn("Service worker registration failed", err); });
+  // Register immediately: installed iOS apps have separate storage and must save their own copy.
+  var offlineState = "saving";
+  function setOfflineState(state) {
+    offlineState = state;
+    var text = state === "ready" ? "Ready offline ✓" :
+      state === "incomplete" ? (navigator.onLine ? "Saving map for offline… Keep this page open." : "Map not fully saved. Connect to the internet and reopen the app.") :
+      "Saving map for offline…";
+    if (state === "unsupported") text = "Offline saving is unavailable in this browser.";
+    document.querySelectorAll("[data-offline-status]").forEach(function (el) {
+      if (el.textContent !== text) el.textContent = text;
+      el.dataset.offlineStatus = state;
     });
+    var installed = document.getElementById("installed-note");
+    if (installed && state !== "ready") installed.textContent = "Installed · Saving offline";
+    else if (installed) installed.textContent = "Installed ✓ Works offline";
+    window.shotMapOfflineStatus = text;
+  }
+  window.shotMapOfflineStatus = "Saving map for offline…";
+  window.syncShotMapOfflineStatus = function () {
+    document.querySelectorAll("[data-offline-status]").forEach(function (el) {
+      el.textContent = window.shotMapOfflineStatus;
+      el.dataset.offlineStatus = offlineState;
+    });
+  };
+
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+    var swReg = null, timer = null, checking = false, lastRepair = 0;
+    var startTime = Date.now();
+    function receive(data) {
+      if (!data || data.type !== "OFFLINE_STATUS") return;
+      if (data.complete) {
+        setOfflineState("ready");
+        if (timer) { clearInterval(timer); timer = null; }
+        try {
+          if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+        } catch (_) {}
+      } else {
+        setOfflineState(!navigator.onLine || Date.now() - startTime > 12000 ? "incomplete" : "saving");
+      }
+    }
+    function checkOffline(forceRepair) {
+      if (checking) return;
+      checking = true;
+      navigator.serviceWorker.getRegistration("./").then(function (reg) {
+        swReg = reg || swReg;
+        var worker = navigator.serviceWorker.controller || (swReg && swReg.active);
+        if (!worker) return;
+        var repair = navigator.onLine && (forceRepair || Date.now() - lastRepair > 15000);
+        var channel = new MessageChannel();
+        channel.port1.onmessage = function (e) { receive(e.data); channel.port1.close(); };
+        if (repair) lastRepair = Date.now();
+        worker.postMessage(repair ? "REPAIR_OFFLINE" : "GET_OFFLINE_STATUS", [channel.port2]);
+      }).catch(function () {}).then(function () { checking = false; });
+    }
+    function poll() {
+      if (!timer) timer = setInterval(function () { checkOffline(false); }, 1000);
+    }
+    navigator.serviceWorker.addEventListener("message", function (e) { receive(e.data); });
+    navigator.serviceWorker.addEventListener("controllerchange", function () { poll(); checkOffline(true); });
+    function register() {
+      navigator.serviceWorker.register("sw.js", { scope: "./", updateViaCache: "none" }).then(function (reg) {
+        swReg = reg;
+        reg.addEventListener("updatefound", function () { poll(); });
+        checkOffline(true);
+      }).catch(function (err) {
+        console.warn("Service worker registration failed", err);
+        setOfflineState("incomplete");
+      });
+      navigator.serviceWorker.ready.then(function () { checkOffline(false); });
+    }
+    window.addEventListener("online", function () { poll(); register(); });
+    window.addEventListener("offline", function () { checkOffline(false); });
+    window.addEventListener("pageshow", function () { poll(); checkOffline(true); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "visible") { poll(); checkOffline(true); }
+    });
+    document.addEventListener("DOMContentLoaded", function () { setOfflineState(offlineState); });
+    poll();
+    register();
+  } else {
+    document.addEventListener("DOMContentLoaded", function () { setOfflineState("unsupported"); });
   }
 
   var banner = document.getElementById("install-banner");

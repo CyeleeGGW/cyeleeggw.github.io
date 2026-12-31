@@ -241,6 +241,11 @@
       if (deferredPrompt) html = '<button type="button" class="big-install" id="android-install">Install app</button>' + html;
       html += '<p class="offline-line">Works without signal on the show floor</p>';
     }
+    if (!isStandalone()) {
+      html += '<p class="offline-install-note"><strong>Open it once from your home screen with signal so it saves for offline.</strong> Wait until it says Ready offline ✓.</p>';
+    } else {
+      html += '<p class="offline-status" data-offline-status="saving">' + (window.shotMapOfflineStatus || "Saving map for offline…") + '</p>';
+    }
     body.innerHTML = html;
     var copy = $("copy-map-link");
     if (copy) copy.onclick = async function () {

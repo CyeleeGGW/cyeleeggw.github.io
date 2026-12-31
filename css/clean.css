@@ -263,3 +263,7 @@ html body.map-clean .install-arrow{display:flex!important;flex-direction:column!
 html body.map-clean .install-arrow.ipad{flex-direction:column-reverse!important}
 html body.map-clean .install-arrow[hidden]{display:none!important}
 html body.map-clean .install-arrow-label{font-size:12px;color:#a1a1a6;background:#0b0b0c;padding:0 8px;white-space:nowrap}
+
+html body.map-clean .offline-status{margin:8px 0 0!important;color:#a1a1a6!important;font-size:13px!important;line-height:1.4;font-weight:400}
+html body.map-clean .offline-install-note{margin:16px 0 0!important;padding:16px!important;background:#151517!important;border:1px solid #26262a;border-radius:4px;color:#f2f2f2!important;font-size:14px;line-height:1.5}
+html body.map-clean .offline-install-note strong{font-weight:500}

@@ -353,3 +353,14 @@ html body.map-clean .browse-item .plan-add{align-self:center}
 html body.map-clean .plan-move button:disabled{opacity:.4;cursor:default}
 html body.map-clean .site-disclaimer{margin:12px 0 8px!important;padding:0!important;color:#a1a1a6!important;font-size:12px!important;line-height:1.5!important;max-width:72ch}
 html body.map-clean .site-disclaimer a{color:#a1a1a6!important;text-decoration:underline!important}
+
+/* Dealer button at the bottom, near the footer */
+html body.map-clean .dealer-row{display:flex!important;justify-content:center!important;align-items:center!important;margin:20px 0 0!important;padding:0!important}
+html body.map-clean a.dealer-button{display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:auto!important;min-width:240px!important;min-height:44px!important;margin:0!important;padding:8px 24px!important;border:1px solid #a1a1a6!important;border-radius:4px!important;background:transparent!important;color:#f2f2f2!important;font-size:15px!important;font-weight:500!important;line-height:1.3!important;text-align:center!important;text-decoration:none!important}
+html body.map-clean a.dealer-button:hover,html body.map-clean a.dealer-button:focus-visible{background:#151517!important;border-color:#f2f2f2!important;color:#f2f2f2!important}
+html body.map-clean #partner-deals[hidden],html body.map-clean #shopify-deals-dialog[hidden],html body.map-clean #about-deals[hidden]{display:none!important}
+@media(max-width:850px){
+html body.map-clean .top .top-actions{grid-row:2!important}
+html body.map-clean a.dealer-button{width:100%!important;min-width:0!important;padding:8px 16px!important}
+html body.map-clean .dealer-row{padding:0 16px!important}
+}

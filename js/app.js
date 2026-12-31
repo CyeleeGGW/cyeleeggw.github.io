@@ -21,6 +21,7 @@ let mode = "select";
 let category = null;
 let ready = false;
 const SHOW_FLOOR_PHOTOS = self.SHOW_FLOOR_PHOTOS === true;
+const SHOW_PARTNER_DEALS = self.SHOW_PARTNER_DEALS === true;
 let deals = [], feed = [], eventsSchedule = null, eventDayFilter = "", eventQuery = "";
 let geoWatchId = null;
 function defaultEventDay(evs) {
@@ -1145,6 +1146,21 @@ document.addEventListener("keydown",e=>{
 
 const photosButton=$("photos-open");
 if(!SHOW_FLOOR_PHOTOS){const about=document.querySelector(".about-offline");if(about)about.innerHTML=about.innerHTML.replace("deals and photos","and deals");}
+if(!SHOW_PARTNER_DEALS){
+  const dealsBox=document.getElementById("partner-deals");
+  if(dealsBox)dealsBox.hidden=true;
+  const dealsDialogEl=document.getElementById("shopify-deals-dialog");
+  if(dealsDialogEl){dealsDialogEl.hidden=true;dealsDialogEl.removeAttribute("open");}
+  const aboutDeals=document.getElementById("about-deals");
+  if(aboutDeals)aboutDeals.hidden=true;
+  const about=document.querySelector(".about-offline");
+  if(about)about.innerHTML=about.innerHTML.replace(", deals and photos"," and photos").replace("deals and photos","photos").replace(", and deals","").replace(" and deals","").replace("deals and ","");
+}else{
+  const dealsBox=document.getElementById("partner-deals");
+  if(dealsBox)dealsBox.hidden=false;
+  const dealsDialogEl=document.getElementById("shopify-deals-dialog");
+  if(dealsDialogEl)dealsDialogEl.hidden=false;
+}
 if(photosButton){
  photosButton.hidden=!SHOW_FLOOR_PHOTOS;
  if(SHOW_FLOOR_PHOTOS){
@@ -1342,7 +1358,7 @@ async function init(){
      liveUpdates=Array.isArray(data)?data:(Array.isArray(data?.updates)?data.updates.filter(u=>u&&typeof u==="object"):[]);
      if(category==="updates"&&!$("browse").hidden&&liveUpdates.length)browse("updates",true);
    }).catch(()=>{});
-   const extras=await Promise.allSettled([load("data/deals.json"),SHOW_FLOOR_PHOTOS?load("data/feed.json"):Promise.resolve({posts:[]}),load("data/events.json")]);
+   const extras=await Promise.allSettled([SHOW_PARTNER_DEALS?load("data/deals.json"):Promise.resolve({deals:[]}),SHOW_FLOOR_PHOTOS?load("data/feed.json"):Promise.resolve({posts:[]}),load("data/events.json")]);
    if(extras[0].status==="fulfilled"){deals=extras[0].value.deals||[];renderPartnerDeals();}
    if(extras[1].status==="fulfilled")feed=extras[1].value.posts||[];
    if(extras[2].status==="fulfilled"){eventsSchedule=extras[2].value;const eid=new URLSearchParams(location.search).get("event");if(eid)openLinkedEvent(eid);else if(category==="event")browse("event",true);}

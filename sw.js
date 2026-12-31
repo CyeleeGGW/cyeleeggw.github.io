@@ -1,9 +1,10 @@
 /* Cyelee & GGW SHOT Show Map - offline service worker.
    Precaches shell, scripts, styles, fonts, icons, and all show data so the map works offline across reloads.
    Bump CACHE_VERSION whenever files change. */
-const CACHE_VERSION = "v17";
+const CACHE_VERSION = "v18";
 importScripts("./js/features.js");
 const SHOW_FLOOR_PHOTOS = self.SHOW_FLOOR_PHOTOS === true;
+const SHOW_PARTNER_DEALS = self.SHOW_PARTNER_DEALS === true;
 const CACHE = "cyelee-ggw-shot-map-" + CACHE_VERSION;
 const PRECACHE = [
   "./",
@@ -24,7 +25,7 @@ const PRECACHE = [
   "./privacy.html",
   "./data/floorplan.json",
   "./data/exhibitors.json",
-  "./data/deals.json",
+  ...(SHOW_PARTNER_DEALS ? ["./data/deals.json"] : []),
   "./js/features.js",
   ...(SHOW_FLOOR_PHOTOS ? ["./data/feed.json", "./feed/photo-1.jpg"] : []),
   "./data/events.json",

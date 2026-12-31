@@ -52,6 +52,7 @@ window.CYELEE_GGW_ASSETS = {
  "data/exhibitors.json": "data/exhibitors.json",
  "data/floorplan.json": "data/floorplan.json",
  "data/deals.json": "data/deals.json",
+ "data/updates.json": "data/updates.json",
  "data/feed.json": "data/feed.json",
  "data/events.json": "data/events.json",
  "brand/cyelee-logo.png": "brand/cyelee-logo.png",
@@ -60,6 +61,7 @@ window.CYELEE_GGW_ASSETS = {
  "feed/photo-1.jpg": "feed/photo-1.jpg"
 };
 </script>
+<script src="js/features.js" defer></script>
 <script src="js/native.js" defer></script>
 <script src="js/pwa.js" defer></script>
 </head>
@@ -72,6 +74,7 @@ window.CYELEE_GGW_ASSETS = {
       <span class="cross" aria-hidden="true">×</span>
       <a href="https://gulfgroupweapons.com/" target="_blank" data-external rel="noopener noreferrer" aria-label="Gulf Group Weapons"><img class="ggw" src="brand/ggw-horizontal-header-logo.png" alt="Gulf Group Weapons"></a>
     </div>
+    <div class="dealer-row"><a class="dealer-button" id="become-dealer" href="https://app.oryxdtr.com/portal/cyelee-optics" target="_blank" rel="noopener noreferrer">Become a Cyelee dealer</a></div>
     <nav class="top-actions" aria-label="Map actions">
       <button type="button" id="install-save" class="install-save">Install / Save offline</button>
       <span id="installed-note" class="installed-note" hidden>Installed ✓ Works offline</span>
@@ -151,7 +154,7 @@ window.CYELEE_GGW_ASSETS = {
     </section>
   </div>
   <div class="partner-deals-bottom" id="partner-deals"><button type="button" id="shopify-deals-open" class="quiet-button" aria-haspopup="dialog" aria-controls="shopify-deals-dialog">Partner deals</button></div>
-  <footer class="bottom-bar"><span>Brought to you by Cyelee Optics &amp; Gulf Group Weapons</span><div class="instagram-links" aria-label="Instagram"><a class="instagram-link" href="https://www.instagram.com/cyeleeopticsofficial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @cyeleeopticsofficial"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@cyeleeopticsofficial</span></a><a class="instagram-link" href="https://www.instagram.com/gulfgroupweapons/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @gulfgroupweapons"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@gulfgroupweapons</span></a></div><div class="bottom-extra"><button type="button" id="photos-open" class="text-button">Floor photos</button><button type="button" id="install-open" class="text-button">Install this map</button><a href="https://shotshow.org/schedule/" target="_blank" rel="noopener noreferrer">Official event schedule</a></div></footer>
+  <footer class="bottom-bar"><span>Brought to you by Cyelee Optics &amp; Gulf Group Weapons</span><div class="instagram-links" aria-label="Instagram"><a class="instagram-link" href="https://www.instagram.com/cyeleeopticsofficial/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @cyeleeopticsofficial"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@cyeleeopticsofficial</span></a><a class="instagram-link" href="https://www.instagram.com/gulfgroupweapons/" target="_blank" rel="noopener noreferrer" aria-label="Instagram @gulfgroupweapons"><svg class="instagram-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></svg><span>@gulfgroupweapons</span></a></div><div class="bottom-extra"><button type="button" id="photos-open" class="text-button" hidden>Floor photos</button><button type="button" id="install-open" class="text-button">Install this map</button><a href="https://shotshow.org/schedule/" target="_blank" rel="noopener noreferrer">Official event schedule</a></div></footer>
 </main>
 <div id="install-banner" class="install-banner" role="region" aria-label="Install this map" hidden>
   <img src="icons/icon-96.png" alt="" width="40" height="40" />

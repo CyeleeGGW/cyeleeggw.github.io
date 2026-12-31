@@ -62,3 +62,11 @@ Floor plan data comes from the SHOT Show exhibitor floor plan. Routes and times 
 ## License
 
 Code is released under the [MIT License](LICENSE). The Cyelee Optics and Gulf Group Weapons names, logos and brand artwork are **not** covered by the MIT License; see the note in `LICENSE`.
+
+## Floor photos
+
+Floor photos are temporarily hidden. To restore them, set the flag to true in js/features.js and bump CACHE_VERSION in sw.js. This restores the photo button and caches the photos again. Rebuild and publish the Shopify map bundle to restore them there as well.
+
+## Live Updates
+
+Add entries to the updates array in data/updates.json. Each entry can contain title, date, text, and photoUrl. When the array is empty, the Live Updates tab shows the coming-soon message. Bump CACHE_VERSION in sw.js after editing, add any new local images to PRECACHE, and update the Shopify copy of the data file.

@@ -19,6 +19,7 @@ let start = null, destination = null, route = null, selected = null, routeLeg = 
 let mode = "select";
 let category = null;
 let ready = false;
+const SHOW_FLOOR_PHOTOS = self.SHOW_FLOOR_PHOTOS === true;
 let deals = [], feed = [], eventsSchedule = null, eventDayFilter = "", eventQuery = "";
 let geoWatchId = null;
 function defaultEventDay(evs) {
@@ -513,7 +514,7 @@ document.addEventListener("pointerdown",e=>{
 
 const categories=[
   ["booth","Exhibitors"],["hall","Halls & floors"],
-  ["food","Food"],["restroom","Restrooms"],["amenity","Amenities"],["entrance","Entrances"],["event","Events"]
+  ["food","Food"],["restroom","Restrooms"],["amenity","Amenities"],["entrance","Entrances"],["updates","Live Updates"],["event","Events"]
 ];
 function resolveEventPlace(placeId){
   if(!placeId)return null;
@@ -581,12 +582,36 @@ function renderEventsSchedule(){
   const cite='<p class="event-source">Source: <a href="'+esc(srcUrl)+'" target="_blank" rel="noopener noreferrer">Official SHOT Show 2027 Schedule</a> · Last updated: '+esc(updated)+'</p>';
   return (route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+searchBar+daySelect+dayChips+'<div id="event-results-body">'+renderEventCardsHtml(evs)+'</div>'+cite;
 }
+let liveUpdates=[];
 function browse(c,initial=false){
   if(!ready)return;
   category=c;closeResults();renderCategories();
-  const names={booth:"Exhibitors on "+shortNames[activeArea],event:"SHOT Show 2027 Events",hall:"Halls & floors",food:"Food & dining",restroom:"Restrooms",amenity:"Amenities & services",entrance:"Entrances & landmarks"};
+  const names={booth:"Exhibitors on "+shortNames[activeArea],event:"SHOT Show 2027 Events",hall:"Halls & floors",food:"Food & dining",restroom:"Restrooms",amenity:"Amenities & services",entrance:"Entrances & landmarks",updates:"Live Updates"};
   $("browse").hidden=false;$("directions").hidden=true;
   $("browse-title").textContent=names[c]||"Browse";
+  if(c==="updates"){
+    $("browse-note").textContent="";
+    const items=Array.isArray(liveUpdates)?liveUpdates:[];
+    let content;
+    if(!items.length){
+      content='<div class="live-updates-empty"><p class="live-updates-label">Coming soon</p><p>Daily photos and notes from the SHOT Show floor, posted here during the show, Jan 19–22.</p></div>';
+    }else{
+      content=items.map(u=>{
+        const raw=String(u.photoUrl||"");
+        const mapped=String(assets[raw]||raw);
+        const safe=/^(https:\/\/|(?!.*\.\.)[a-z0-9_./-]+$)/i.test(mapped)&&!mapped.startsWith("//");
+        return '<article class="live-update-item">'+
+          (u.date?'<p class="live-update-date">'+esc(u.date)+'</p>':'')+
+          (u.title?'<h3>'+esc(u.title)+'</h3>':'')+
+          (raw&&safe?'<img src="'+esc(mapped)+'" alt="'+esc(u.title||"Show floor update")+'" loading="lazy">':'')+
+          (u.text?'<p>'+esc(u.text)+'</p>':'')+'</article>';
+      }).join("");
+    }
+    $("browse-list").innerHTML=(route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+
+      '<div class="live-updates">'+content+'<p class="live-updates-follow"><a href="https://www.instagram.com/cyeleeopticsofficial/" target="_blank" rel="noopener noreferrer">Follow along on Instagram @cyeleeopticsofficial</a></p></div>';
+    if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
+    return;
+  }
   if(c==="event"){
     $("browse-note").textContent="";
     $("browse-list").innerHTML=renderEventsSchedule();
@@ -1108,9 +1133,16 @@ document.addEventListener("keydown",e=>{
  sync();
 })();
 
+const photosButton=$("photos-open");
+if(!SHOW_FLOOR_PHOTOS){const about=document.querySelector(".about-offline");if(about)about.innerHTML=about.innerHTML.replace("deals and photos","and deals");}
+if(photosButton){
+ photosButton.hidden=!SHOW_FLOOR_PHOTOS;
+ if(SHOW_FLOOR_PHOTOS){
 $("photos-open").onclick=()=>{
  dialog("Floor photos",feed.map(p=>'<figure><img class="feed-photo" src="'+esc(/^https?:\/\/|^[a-z0-9_./-]+$/i.test(assets[p.photoUrl]||"")?assets[p.photoUrl]:"") +'" alt="'+esc(p.caption||"Floor photo")+'"><figcaption>'+esc(p.caption)+" · "+esc(p.displayName)+'</figcaption></figure>').join("")||"<p>No floor photos are available.</p>");
 };
+ }
+}
 $("dialog-content").addEventListener("click",e=>{
  const b=e.target.closest("[data-deal]");
  if(b){$("info-dialog").close();setDestination(boothPlaces.get(b.dataset.deal.toUpperCase()));}
@@ -1199,7 +1231,11 @@ async function init(){
    const bootParams=new URLSearchParams(location.search);
    if(bootParams.get("here")&&start&&!destination)showHerePrompt(start);
    document.body.dataset.ready="true";
-   const extras=await Promise.allSettled([load("data/deals.json"),load("data/feed.json"),load("data/events.json")]);
+   load("data/updates.json").then(data=>{
+     liveUpdates=Array.isArray(data)?data:(Array.isArray(data?.updates)?data.updates.filter(u=>u&&typeof u==="object"):[]);
+     if(category==="updates"&&!$("browse").hidden&&liveUpdates.length)browse("updates",true);
+   }).catch(()=>{});
+   const extras=await Promise.allSettled([load("data/deals.json"),SHOW_FLOOR_PHOTOS?load("data/feed.json"):Promise.resolve({posts:[]}),load("data/events.json")]);
    if(extras[0].status==="fulfilled"){deals=extras[0].value.deals||[];renderPartnerDeals();}
    if(extras[1].status==="fulfilled")feed=extras[1].value.posts||[];
    if(extras[2].status==="fulfilled"){eventsSchedule=extras[2].value;const eid=new URLSearchParams(location.search).get("event");if(eid)openLinkedEvent(eid);else if(category==="event")browse("event",true);}

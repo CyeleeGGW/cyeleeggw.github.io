@@ -288,3 +288,37 @@ html body.map-clean .safari-menu-ico{display:inline-block;width:24px!important;h
 @media(prefers-reduced-motion:reduce){html body.map-clean .install-arrow.phone{animation:none!important}}
 html body.map-clean .install-arrow.phone{flex-direction:column-reverse!important}
 html body.map-clean #install-sheet-body:has(.phone-app-panel)>.offline-status{text-align:center!important}
+
+/* Header spacing, aligned logos, and dealer link */
+html body.map-clean .top{padding-top:calc(max(16px, env(safe-area-inset-top, 0px)) + 16px)!important;padding-bottom:0!important}
+html body.map-clean .top .top-inner{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;column-gap:24px!important;row-gap:16px!important;padding:0 32px 16px!important}
+html body.map-clean .top .brands{grid-column:1!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;width:auto!important;min-width:0!important;margin:0!important;padding:0!important;gap:16px!important}
+html body.map-clean .top .brands a{display:flex!important;align-items:center!important;justify-content:center!important;align-self:center!important;min-width:0!important;margin:0!important;padding:0!important;line-height:0!important;text-decoration:none!important}
+html body.map-clean .top .brands a img.cyelee,html body.map-clean .top .brands a img.ggw{display:block!important;width:auto!important;height:36px!important;max-width:100%!important;max-height:none!important;object-fit:contain!important;object-position:center!important;margin:0!important;padding:0!important}
+html body.map-clean .top .brands .cross{display:flex!important;align-items:center!important;align-self:center!important;flex:none!important;line-height:1!important;margin:0!important}
+html body.map-clean .top .top-actions{grid-column:2!important;grid-row:1!important;justify-self:end!important;margin:0!important;width:auto!important}
+html body.map-clean .top .dealer-row{grid-column:1 / -1!important;grid-row:2!important;display:flex!important;justify-content:center!important;align-items:center!important;min-width:0!important;margin:0!important;padding:0!important}
+html body.map-clean .top a.dealer-button{display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;width:auto!important;min-width:240px!important;min-height:44px!important;margin:0!important;padding:8px 24px!important;border:1px solid #a1a1a6!important;border-radius:4px!important;background:transparent!important;color:#f2f2f2!important;font-size:15px!important;font-weight:500!important;line-height:1.3!important;text-align:center!important;text-decoration:none!important}
+html body.map-clean .top a.dealer-button:hover,html body.map-clean .top a.dealer-button:focus-visible{background:#151517!important;border-color:#f2f2f2!important;color:#f2f2f2!important}
+@media(max-width:850px){
+html body.map-clean .top .top-inner{grid-template-columns:minmax(0,1fr)!important;row-gap:16px!important;padding:0 16px 16px!important}
+html body.map-clean .top .brands{grid-column:1!important;grid-row:1!important;justify-content:center!important;width:100%!important;gap:12px!important}
+html body.map-clean .top .brands a{flex:0 1 auto!important}
+html body.map-clean .top .brands a img.cyelee,html body.map-clean .top .brands a img.ggw{height:clamp(16px,calc((100vw - 80px) / 13.4),32px)!important}
+html body.map-clean .top .dealer-row{grid-column:1!important;grid-row:2!important}
+html body.map-clean .top .top-actions{grid-column:1!important;grid-row:3!important;justify-self:stretch!important;width:100%!important}
+html body.map-clean .top a.dealer-button{width:100%!important;min-width:0!important;padding:8px 16px!important}
+}
+@media(min-width:851px) and (max-width:1050px){
+html body.map-clean .top .brands a img.cyelee,html body.map-clean .top .brands a img.ggw{height:30px!important}
+}
+
+html body.map-clean.app-page.native-app{padding-top:0!important}
+
+html body.map-clean .live-updates p{margin:0 0 16px!important;color:#f2f2f2!important;font-size:15px!important;line-height:1.5!important}
+html body.map-clean .live-updates .live-updates-label{color:#a1a1a6!important;font-size:14px!important;font-weight:600!important;margin-bottom:8px!important}
+html body.map-clean .live-updates .live-updates-follow{margin:16px 0 0!important;padding-top:16px!important;border-top:1px solid #26262a!important}
+html body.map-clean .live-updates .live-updates-follow a{font-size:13px!important;line-height:1.5!important;text-decoration:underline!important;overflow-wrap:anywhere!important}
+html body.map-clean .live-update-item{padding:0 0 16px!important;margin:0 0 16px!important;border-bottom:1px solid #26262a!important}
+html body.map-clean .live-update-item img{display:block!important;width:100%!important;height:auto!important;margin:8px 0!important;border-radius:4px!important}
+html body.map-clean .live-updates .live-update-date{color:#a1a1a6!important;font-size:13px!important;margin-bottom:4px!important}

@@ -1,7 +1,9 @@
 /* Cyelee & GGW SHOT Show Map - offline service worker.
    Precaches shell, scripts, styles, fonts, icons, and all show data so the map works offline across reloads.
    Bump CACHE_VERSION whenever files change. */
-const CACHE_VERSION = "v13";
+const CACHE_VERSION = "v14";
+importScripts("./js/features.js");
+const SHOW_FLOOR_PHOTOS = self.SHOW_FLOOR_PHOTOS === true;
 const CACHE = "cyelee-ggw-shot-map-" + CACHE_VERSION;
 const PRECACHE = [
   "./",
@@ -21,11 +23,12 @@ const PRECACHE = [
   "./data/floorplan.json",
   "./data/exhibitors.json",
   "./data/deals.json",
-  "./data/feed.json",
+  "./js/features.js",
+  ...(SHOW_FLOOR_PHOTOS ? ["./data/feed.json", "./feed/photo-1.jpg"] : []),
   "./data/events.json",
+  "./data/updates.json",
   "./brand/cyelee-logo.png",
   "./brand/ggw-horizontal-header-logo.png",
-  "./feed/photo-1.jpg",
   "./fonts/Abel-Regular.ttf",
   "./fonts/BarlowCondensed-Bold.ttf",
   "./fonts/BarlowCondensed-SemiBold.ttf",
@@ -148,6 +151,10 @@ self.addEventListener("fetch",event=>{
   if(req.method!=="GET")return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
+  if(!SHOW_FLOOR_PHOTOS && (url.pathname.startsWith(new URL("./feed/",SCOPE).pathname) || url.pathname===new URL("./data/feed.json",SCOPE).pathname)){
+    event.respondWith(fetch(req));
+    return;
+  }
 
   if(req.mode==="navigate"){
     event.respondWith((async()=>{

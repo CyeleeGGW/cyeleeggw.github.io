@@ -1,6 +1,7 @@
 
 import { planRoute, distance, cleanName, feetText, nearest as findNearest, placeLabel, shortNames, gate, esc1, esc2, bridge2, bridge3 } from "./routing.js";
-import { buildIcs, googleUrl, eventCalendar, boothCalendar, nextBoothSlot, slotLabel, openIcs } from "./calendar.js";
+import { buildIcs, googleUrl, eventCalendar, boothCalendar, nextBoothSlot, slotLabel, openIcs, parseClock } from "./calendar.js";
+import { installPlan } from "./plan.js";
 
 const $ = id => document.getElementById(id);
 const assets = (() => {
@@ -460,7 +461,7 @@ function setupCombo(id){
     const q=input.value;
     results=search(q===label(id==="start"?start:destination)?"":q);
     index=-1;
-    box.innerHTML=results.length?results.map((p,i)=>'<button type="button" role="option" aria-selected="false" id="'+id+'-option-'+i+'" data-index="'+i+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+' · '+esc(categoryName(p.category))+(p.aliases.length?' · '+esc(p.aliases.slice(0,2).join(", ")):'')+'</span></button>').join(""):'<p class="empty">No matching locations. Try another name or booth number.</p>';
+    box.innerHTML=results.length?results.map((p,i)=>'<div class="search-hit"><button type="button" role="option" aria-selected="false" id="'+id+'-option-'+i+'" data-index="'+i+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+' · '+esc(categoryName(p.category))+(p.aliases.length?' · '+esc(p.aliases.slice(0,2).join(", ")):'')+'</span></button><button type="button" class="plan-add" data-plan-add="'+esc(p.id)+'">Add to plan</button></div>').join(""):'<p class="empty">No matching locations. Try another name or booth number.</p>';
     box.hidden=false;input.setAttribute("aria-expanded","true");
   }
   function choose(p){
@@ -482,8 +483,8 @@ function setupCombo(id){
       if(box.hidden)render();
       if(!results.length)return;
       index=e.key==="ArrowDown"?(index+1)%results.length:(index-1+results.length)%results.length;
-      [...box.querySelectorAll("button")].forEach((b,i)=>{b.classList.toggle("highlight",i===index);b.setAttribute("aria-selected",String(i===index));});
-      const b=box.querySelectorAll("button")[index];
+      [...box.querySelectorAll("[role=option]")].forEach((b,i)=>{b.classList.toggle("highlight",i===index);b.setAttribute("aria-selected",String(i===index));});
+      const b=box.querySelectorAll("[role=option]")[index];
       input.setAttribute("aria-activedescendant",b.id);b.scrollIntoView({block:"nearest"});
     }else if(e.key==="Enter"){
       e.preventDefault();
@@ -514,7 +515,7 @@ document.addEventListener("pointerdown",e=>{
 
 const categories=[
   ["booth","Exhibitors"],["hall","Halls & floors"],
-  ["food","Food"],["restroom","Restrooms"],["amenity","Amenities"],["entrance","Entrances"],["updates","Live Updates"],["event","Events"]
+  ["food","Food"],["restroom","Restrooms"],["amenity","Amenities"],["entrance","Entrances"],["plan","My Plan"],["updates","Live Updates"],["event","Events"]
 ];
 function resolveEventPlace(placeId){
   if(!placeId)return null;
@@ -553,6 +554,7 @@ function renderEventCardsHtml(evs){
         '<div class="event-meta"><span class="event-time">'+esc(ev.time)+'</span><span class="event-cat">'+esc(ev.category)+'</span></div>'+
         '<strong>'+esc(ev.title)+'</strong>'+
         '<span class="event-loc">'+esc(ev.location)+' · '+esc(ev.venue)+'</span>'+
+        '<div class="event-actions"><button type="button" class="plan-add" data-plan-event="'+esc(ev.id)+'">Add to plan</button></div>'+
         (ev.note?'<span class="event-note">'+esc(ev.note)+'</span>':"")+
         (target?'<div class="event-actions"><button type="button" class="event-dir" data-go="'+esc(target.id)+'">Get directions</button><button type="button" class="browse-start" data-start="'+esc(target.id)+'" aria-label="Start at '+esc(ev.title)+'">Start here</button></div>':
           '<span class="event-unmapped">Off-site or room not on indoor floor plan</span>')+
@@ -586,9 +588,16 @@ let liveUpdates=[];
 function browse(c,initial=false){
   if(!ready)return;
   category=c;closeResults();renderCategories();
-  const names={booth:"Exhibitors on "+shortNames[activeArea],event:"SHOT Show 2027 Events",hall:"Halls & floors",food:"Food & dining",restroom:"Restrooms",amenity:"Amenities & services",entrance:"Entrances & landmarks",updates:"Live Updates"};
+  const names={booth:"Exhibitors on "+shortNames[activeArea],event:"SHOT Show 2027 Events",hall:"Halls & floors",food:"Food & dining",restroom:"Restrooms",amenity:"Amenities & services",entrance:"Entrances & landmarks",plan:"My Plan",updates:"Live Updates"};
   $("browse").hidden=false;$("directions").hidden=true;
   $("browse-title").textContent=names[c]||"Browse";
+  if(c==="plan"){
+    category=c;closeResults();renderCategories();
+    $("browse").hidden=false;$("directions").hidden=true;
+    if(window.cyeleePlan)window.cyeleePlan.render();
+    if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
+    return;
+  }
   if(c==="updates"){
     $("browse-note").textContent="";
     const items=Array.isArray(liveUpdates)?liveUpdates:[];
@@ -632,7 +641,7 @@ function browse(c,initial=false){
   
   $("browse-note").textContent=note;
   $("browse-list").innerHTML=(route?'<button type="button" class="back-route" id="back-route">← Back to current directions</button>':"")+
-    list.map(p=>'<div class="browse-item"><button type="button" class="browse-go" data-go="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+'</span></button><button type="button" class="browse-start" data-start="'+esc(p.id)+'" aria-label="Start at '+esc(p.name)+'">Start here</button></div>').join("");
+    list.map(p=>'<div class="browse-item"><button type="button" class="browse-go" data-go="'+esc(p.id)+'"><strong>'+esc(p.name)+'</strong><span>'+esc(subtitle(p))+'</span></button>'+(c==="booth"||c==="food"||c==="amenity"?'<button type="button" class="plan-add" data-plan-add="'+esc(p.id)+'">Add to plan</button>':"")+'<button type="button" class="browse-start" data-start="'+esc(p.id)+'" aria-label="Start at '+esc(p.name)+'">Start here</button></div>').join("");
   if(!initial&&window.innerWidth<=850)$("browse").scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 $("categories").addEventListener("click",e=>{const b=e.target.closest("[data-category]");if(b)browse(b.dataset.category);});
@@ -911,6 +920,7 @@ function tap(point){
    (hit.url?'<a href="'+esc(hit.url)+'" target="_blank" rel="noopener noreferrer">Exhibitor profile</a>':"");
  box.hidden=false;
  box.querySelector(".selected-close").onclick=()=>{selected=null;box.hidden=true;draw();};
+ if(window.shotMapPlan)window.shotMapPlan.decorateSelected(box,hit);
  $("select-start").onclick=()=>setStart(hit);
  $("select-end").onclick=()=>setDestination(hit);
  draw();
@@ -1321,6 +1331,7 @@ async function init(){
    const hadParams=applyUrlParams();
    if(!hadParams)calculate();
    browse("entrance",true);
+   if(shotMapPlan&&shotMapPlan.hasImport())shotMapPlan.showImport();
    if(route){$("browse").hidden=true;$("directions").hidden=false;}
    else if(destination){focusPlace(destination);}
    else if(start){focusPlace(start);}
@@ -1342,6 +1353,29 @@ async function init(){
    retry.onclick=()=>location.reload();st.appendChild(retry);
  }
 }
+let shotMapPlan=null;
+function setupPlan(){
+  shotMapPlan=installPlan({
+    $,esc,
+    category:()=>category,
+    browse:(c,initial)=>browse(c,initial),
+    search,
+    subtitle,
+    encodePlace,
+    resolvePlace:resolvePlaceParam,
+    resolveEventPlace,
+    placeById:id=>places.get(id)||null,
+    findEvent:findEventById,
+    parseClock,
+    planRoute:(a,b)=>planRoute(areas,a,b),
+    feetText,
+    toast,
+    pageUrl:()=>location.origin+location.pathname,
+    showRoute:(a,b)=>{start=a;destination=b;calculate();$("browse").hidden=false;$("directions").hidden=true;}
+  });
+  window.shotMapPlan=shotMapPlan;
+}
+setupPlan();
 setupCombo("start");setupCombo("destination");
 let lastSize="";
 new ResizeObserver(()=>{

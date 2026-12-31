@@ -324,3 +324,32 @@ html body.map-clean .live-update-item img{display:block!important;width:100%!imp
 html body.map-clean .live-updates .live-update-date{color:#a1a1a6!important;font-size:13px!important;margin-bottom:4px!important}
 
 html body.map-clean #map-update-bar{position:fixed!important;z-index:2147483647!important;left:50%!important;bottom:calc(16px + env(safe-area-inset-bottom,0px))!important;transform:translateX(-50%)!important;width:max-content!important;max-width:calc(100% - 32px)!important;min-height:44px!important;margin:0!important;padding:10px 16px!important;border:1px solid #a1a1a6!important;border-radius:4px!important;background:#151517!important;color:#f2f2f2!important;font-size:14px!important;cursor:pointer!important}
+
+html body.map-clean .my-plan{display:flex;flex-direction:column;gap:12px}
+html body.map-clean .plan-days,html body.map-clean .plan-actions,html body.map-clean .plan-stop-actions,html body.map-clean .plan-move,html body.map-clean .plan-form-actions{display:flex;flex-wrap:wrap;gap:8px}
+html body.map-clean .plan-days button,html body.map-clean .plan-actions button,html body.map-clean .plan-stop-actions button,html body.map-clean .plan-move button,html body.map-clean .plan-form-actions button,html body.map-clean .plan-add,html body.map-clean .plan-leg,html body.map-clean .plan-search-hit{min-height:44px;padding:8px 12px;border:1px solid #26262a;border-radius:4px;background:transparent;color:#f2f2f2;font:inherit;cursor:pointer}
+html body.map-clean .plan-days button[aria-pressed=true]{border-color:#1a75cf;color:#f2f2f2}
+html body.map-clean .plan-actions .primary,html body.map-clean .plan-form-actions .primary,html body.map-clean #plan-route{background:#c8a24a;color:#0b0b0c;border-color:#c8a24a}
+html body.map-clean .plan-stop{border:1px solid #26262a;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:4px;background:#151517}
+html body.map-clean .plan-time,html body.map-clean .plan-loc,html body.map-clean .plan-notes{color:#a1a1a6;font-size:14px}
+html body.map-clean .plan-overlap{margin:4px 0 0;color:#c8a24a;font-size:14px}
+html body.map-clean .plan-empty{color:#a1a1a6;line-height:1.5;margin:8px 0}
+html body.map-clean .plan-section{margin:8px 0 0;font-size:16px;color:#f2f2f2}
+html body.map-clean .plan-list{display:flex;flex-direction:column;gap:8px}
+html body.map-clean .plan-form{display:flex;flex-direction:column;gap:10px;border:1px solid #26262a;padding:12px;border-radius:4px}
+html body.map-clean .plan-form label,html body.map-clean .plan-search label{display:flex;flex-direction:column;gap:6px;color:#a1a1a6;font-size:14px}
+html body.map-clean .plan-form input,html body.map-clean .plan-form textarea,html body.map-clean .plan-search input{min-height:44px;padding:8px 10px;border:1px solid #26262a;border-radius:4px;background:#0b0b0c;color:#f2f2f2;font:inherit}
+html body.map-clean .plan-times{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body.map-clean .plan-search-results{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+html body.map-clean .plan-search-hit{display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%}
+html body.map-clean .plan-search-hit span{color:#a1a1a6;font-size:13px}
+html body.map-clean .plan-leg{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;margin-top:8px}
+html body.map-clean .plan-leg span{color:#a1a1a6;font-size:13px}
+html body.map-clean .plan-import{border:1px solid #c8a24a;border-radius:4px;padding:12px}
+html body.map-clean .search-hit{display:flex;align-items:stretch;gap:6px}
+html body.map-clean .search-hit [role=option]{flex:1;text-align:left}
+html body.map-clean .plan-add{flex:0 0 auto;white-space:nowrap}
+html body.map-clean .browse-item .plan-add{align-self:center}
+html body.map-clean .plan-move button:disabled{opacity:.4;cursor:default}
+html body.map-clean .site-disclaimer{margin:12px 0 8px!important;padding:0!important;color:#a1a1a6!important;font-size:12px!important;line-height:1.5!important;max-width:72ch}
+html body.map-clean .site-disclaimer a{color:#a1a1a6!important;text-decoration:underline!important}

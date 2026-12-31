@@ -1,3 +1,8 @@
 {
-  "updates": []
+  "updates": [
+    {
+      "title": "Update delivery test",
+      "text": "Temporary staging check. This will be removed."
+    }
+  ]
 }
